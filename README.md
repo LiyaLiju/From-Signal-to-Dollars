@@ -8,8 +8,25 @@ This folder contains everything your group needs for the final project, "From Si
 | `fp_engine.py` | the backtest engine used by both the practice runner and the sealed test |
 | `run_practice.py` | runs your `strategy.py` through the released years, exactly as the sealed test will |
 | `example_strategy.py` | a deliberately simple strategy that shows the required interface |
+| `terminal/` | local Bloomberg-style data explorer for all ten datasets |
 
 Install: `pip install numpy pandas` (the engine needs nothing else; your own code may use any library, but the sealed test must be able to install it with pip).
+
+## Local data terminal
+
+The read-only terminal provides company charts, comparisons, all source records with CSV export, and data-quality views. It reads this repository's existing `data/` directory automatically.
+
+Requires Node.js 20.19+ (or 22.12+) and Python 3.10+. From the repository root:
+
+```bash
+cd terminal
+npm ci
+npm start
+```
+
+Open **http://127.0.0.1:8765**. For frontend development, use `npm run dev` and open `http://127.0.0.1:5173` instead. Stop the running server before switching modes.
+
+F1–F5 switch views. The command bar accepts those same commands and company commands such as `C0812 FA`. See [terminal/README.md](terminal/README.md) for the full guide and test commands.
 
 ## The data is simulated
 

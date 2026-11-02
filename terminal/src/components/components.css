@@ -1,0 +1,59 @@
+.cs-chart { position: relative; min-width: 0; width: 100%; color: #fff; background: #000; font: 11px Consolas, 'Courier New', monospace; }
+.cs-chart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; box-sizing: border-box; height: 24px; min-height: 24px; padding: 0 6px; border-bottom: 1px solid #252525; background: #000; }
+.cs-chart-unit { color: #ff8c00; font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.cs-chart-tools { display: flex; align-items: center; gap: 6px; }
+.cs-chart-tools button { height: 18px; padding: 0 4px; border: 1px solid #555; border-radius: 0; background: #000; color: #ff8c00; font: 10px Consolas, 'Courier New', monospace; cursor: pointer; }
+.cs-chart-tools button:hover { border-color: #ff8c00; background: #201400; color: #ffcc00; }
+.cs-chart-tools .cs-chart-expand { width: 20px; padding: 0; font-size: 15px; line-height: 15px; }
+.cs-chart-hint { color: #888; font-size: 9px; }
+.cs-chart-frame { position: relative; min-height: 180px; width: 100%; background: #000; }
+.cs-chart-frame svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: crosshair; touch-action: pan-y; }
+.cs-chart-frame svg:focus-visible { outline: 1px solid #ff8c00; outline-offset: -1px; }
+.cs-chart-grid { stroke: #252525; stroke-width: 1; opacity: 1; }
+.cs-chart-grid-vertical { opacity: .75; }
+.cs-chart-axis { fill: #aaa; font: 9px Consolas, 'Courier New', monospace; }
+.cs-chart-zero { stroke: #666; stroke-width: 1; opacity: 1; }
+.cs-chart-tooltip { position: absolute; z-index: 5; top: 6px; min-width: 160px; max-width: 250px; padding: 5px 6px; border: 1px solid #ff8c00; border-radius: 0; background: #000; box-shadow: none; color: #fff; pointer-events: none; font: 11px Consolas, 'Courier New', monospace; }
+.cs-chart-tooltip > strong { display: block; margin-bottom: 3px; color: #ff8c00; font-size: 10px; font-weight: 400; }
+.cs-tooltip-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 17px; line-height: 17px; }
+.cs-tooltip-row span { display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-tooltip-row i, .cs-chart-legend i { display: inline-block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 0; }
+.cs-tooltip-row b { color: #00ccff; font-weight: 400; white-space: nowrap; }
+.cs-chart-tooltip small { display: block; margin-top: 4px; padding-top: 3px; border-top: 1px solid #252525; color: #aaa; font-size: 9px; line-height: 13px; }
+.cs-chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; box-sizing: border-box; min-height: 24px; padding: 3px 6px; border-top: 1px solid #252525; background: #000; }
+.cs-chart-legend button { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 0; background: #000; color: #ff8c00; font: 11px Consolas, 'Courier New', monospace; cursor: pointer; }
+.cs-chart-legend button b { margin-left: 3px; color: #00ccff; font-weight: 400; }
+.cs-chart-legend button:hover { color: #ffcc00; }
+.cs-chart-legend button.cs-legend-hidden { color: #555; text-decoration: line-through; }
+.cs-chart-legend button.cs-legend-hidden b, .cs-chart-legend button.cs-legend-hidden i { opacity: .35; }
+.cs-chart-observations { margin-left: auto; color: #888; font-size: 9px; }
+.cs-chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #999; pointer-events: none; }
+.cs-chart-empty > span { padding-bottom: 4px; color: #ff8c00; font-size: 26px; }
+.cs-chart-empty strong { color: #fff; font-size: 11px; font-weight: 400; }
+.cs-chart-empty p { margin: 5px 6px; color: #999; text-align: center; font-size: 10px; }
+.cs-chart-fullscreen { position: fixed; inset: 8px; z-index: 80; width: auto; padding: 6px; border: 1px solid #ff8c00; border-radius: 0; background: #000; box-shadow: none; }
+.cs-chart-fullscreen .cs-chart-toolbar { height: 24px; padding: 0 6px; }
+.cs-table-wrap { width: 100%; max-height: 480px; overflow: auto; background: #000; scrollbar-width: thin; scrollbar-color: #555 #000; }
+.cs-table-wrap:focus-visible { outline: 1px solid #ff8c00; outline-offset: -1px; }
+.cs-data-table { width: 100%; border-collapse: separate; border-spacing: 0; color: #fff; background: #000; font: 11px Consolas, 'Courier New', monospace; white-space: nowrap; }
+.cs-data-table th { position: sticky; top: 0; z-index: 1; box-sizing: border-box; height: 26px; padding: 2px 6px; border-bottom: 1px solid #555; background: #000; color: #ff8c00; font-size: 10px; font-weight: 400; line-height: 11px; letter-spacing: 0; text-align: left; }
+.cs-data-table th button { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; padding: 0; border: 0; border-radius: 0; background: #000; color: inherit; cursor: pointer; font: inherit; line-height: 11px; text-align: inherit; text-transform: inherit; }
+.cs-data-table th button:hover { color: #ffcc00; }
+.cs-data-table th small { display: block; margin-top: 0; color: #999; font-size: 8px; font-weight: 400; line-height: 8px; letter-spacing: 0; text-transform: none; }
+.cs-sort-arrow { color: #666; font-size: 9px; }
+.cs-sort-arrow.cs-sort-active { color: #ffcc00; }
+.cs-data-table td { box-sizing: border-box; height: 24px; padding: 3px 6px; border-bottom: 1px solid #191919; color: #fff; font-size: 11px; line-height: 17px; font-variant-numeric: tabular-nums; }
+.cs-data-table tbody tr:nth-child(even) { background: #000; }
+.cs-data-table tbody tr:hover { background: #141414; }
+.cs-data-table tbody tr.cs-row-clickable { cursor: pointer; }
+.cs-data-table tbody tr.cs-row-selected, .cs-data-table tbody tr.cs-row-selected:hover { background: #2d1c00; }
+.cs-data-table tbody tr:focus-visible { outline: 1px solid #ff8c00; outline-offset: -1px; }
+.cs-data-table .cs-cell-number { text-align: right; }
+.cs-data-table td.cs-cell-number { color: #b3efff; }
+.cs-data-table th.cs-cell-number button { justify-content: flex-end; }
+.cs-data-table td.cs-cell-missing { color: #666; }
+.cs-table-compact { max-height: 300px; }
+.cs-table-compact .cs-data-table td { height: 22px; padding: 2px 6px; font-size: 11px; }
+.cs-table-compact .cs-data-table th { height: 26px; padding: 2px 6px; font-size: 10px; }
+.cs-table-empty, .cs-data-table td.cs-table-empty { padding: 18px 6px; color: #999; text-align: center; font: 11px Consolas, 'Courier New', monospace; }
+@media (max-width: 700px) { .cs-chart-hint { display: none; } .cs-chart-toolbar { padding: 0 6px; } .cs-chart-legend { gap: 4px 8px; padding: 3px 6px; } .cs-chart-fullscreen { inset: 3px; padding: 3px; } .cs-data-table td, .cs-data-table th { padding-left: 6px; padding-right: 6px; } }
