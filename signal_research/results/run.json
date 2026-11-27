@@ -1,0 +1,81 @@
+{
+  "python": "3.14.5",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "holding_start": "2001-01-31",
+  "holding_end": "2014-12-31",
+  "decisions": 168,
+  "eligible_company_months": 84000,
+  "all_issuer_panel_rows": 116083,
+  "registered_trials": 14,
+  "source_tables": {
+    "returns": {
+      "rows_for_signals": 140030,
+      "info_date": "date",
+      "first": "1998-01-31",
+      "last": "2014-11-30"
+    },
+    "market_cap": {
+      "rows_for_signals": 141054,
+      "info_date": "date",
+      "first": "1997-12-31",
+      "last": "2014-11-30"
+    },
+    "benchmark": {
+      "rows_for_signals": 102000,
+      "info_date": "date",
+      "first": "1997-12-31",
+      "last": "2014-11-30"
+    },
+    "benchmark_returns": {
+      "rows_for_signals": 203,
+      "info_date": "date",
+      "first": "1998-01-31",
+      "last": "2014-11-30"
+    },
+    "sectors": {
+      "rows_for_signals": 1024,
+      "info_date": "ipo_date",
+      "first": "1950-04-30",
+      "last": "2014-10-31"
+    },
+    "fundamentals": {
+      "rows_for_signals": 51483,
+      "info_date": "report_date",
+      "first": "1996-02-28",
+      "last": "2014-11-28"
+    },
+    "estimates": {
+      "rows_for_signals": 140030,
+      "info_date": "date",
+      "first": "1998-01-31",
+      "last": "2014-11-30"
+    },
+    "alt_data": {
+      "rows_for_signals": 10033,
+      "info_date": "date",
+      "first": "2012-01-31",
+      "last": "2014-11-30"
+    },
+    "liquidity": {
+      "rows_for_signals": 140030,
+      "info_date": "date",
+      "first": "1998-01-31",
+      "last": "2014-11-30"
+    },
+    "risk_free": {
+      "rows_for_signals": 203,
+      "info_date": "date",
+      "first": "1998-01-31",
+      "last": "2014-11-30"
+    }
+  },
+  "outcome_rows_before_membership_filter": 115821,
+  "sha256": {
+    "protocol": "c8cca26e72f20b794d9cb3731a55afe29d42fef6cfd21ce4126b6dbc826bc24a",
+    "trial_register": "76eca17f61ba08de06d1f4a29d2ecf036b5edc97ca7fd33d585d78e8a53576a7",
+    "advanced_implementation": "b251978fb5afbbd16e5ca25e29f25d6dc3d352d8aa84e8ec9c465b5cb2c95f2b",
+    "monthly": "eee69e3f27d9863402455edb32a0bdbd808da1ce2577fc519541103baeeba31f",
+    "summary": "b26f7301119d332767e6b44aa8a47858dc38c572d06a99e67da3a9152a3511fd"
+  }
+}
