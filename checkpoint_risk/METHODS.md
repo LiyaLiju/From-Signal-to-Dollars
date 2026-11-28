@@ -19,3 +19,9 @@ Maximize the supplied expected monthly active return less one-third of the estim
 - If membership changes, price drift or cash make the member trade bounds infeasible, first minimize total excess above those bounds subject to all portfolio and risk constraints. Then optimize the original objective with that minimum excess (plus numerical tolerance). Record member trade exceptions and forced exits separately.
 
 For the transfer coefficient, compute the dollar-neutral, unconstrained mean–variance active demand from the same covariance and alpha. Report the Pearson correlation across current names between that demand and the implemented active weights. A zero-dispersion vector yields a missing coefficient. Predicted tracking error uses gross portfolio risk; the engine can compare it with realized net active-return volatility. The strategy reads the engine's as-of inputs and the engine's incoming weights. Evaluate only through the fixed development loader.
+
+## Run and inspect
+
+From the repository root, install the numerical dependencies with `python -m pip install -r checkpoint_risk/requirements.txt`. The optimizer uses the Clarabel conic solver. Run the risk tests with `python -m unittest discover -s tests -p 'test_checkpoint_risk.py' -v`. They include a fixed development-data engine replay and synthetic cases with a binding risk limit and mandatory liquidity exceptions.
+
+Call `strategy.build_portfolio(data, date, current_weights)` through the supplied engine, then call `strategy.last_diagnostics()` on that same module instance before the next decision. With the supplied `load_strategy` helper, the equivalent accessor is `build.__globals__["last_diagnostics"]()`. Predicted TE is an annual decimal. Active share, maximum active weights, forced exits and excess above ADV limits are fractions of portfolio value. Forced exits are outside the optimization universe; they remain chargeable by the engine. The transfer coefficient is dimensionless.
