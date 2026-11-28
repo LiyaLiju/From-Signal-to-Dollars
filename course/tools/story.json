@@ -1,0 +1,100 @@
+{
+  "terminal": [
+    [
+      "Start an index at 100",
+      "Imagine putting one hundred dollars into company C zero zero zero one at the end of December. The terminal gives us one total return for each month. Watch what happens to that same investment."
+    ],
+    [
+      "Apply each return to the new balance",
+      "January takes away almost nine percent. February takes away another six percent, this time from a smaller balance. Multiplication keeps track of what you actually have left."
+    ],
+    [
+      "Compare over the same dates",
+      "Start the benchmark at the same one hundred. Now the two lines answer a fair question. Which investment grew more over the same months? The path between month ends is unobserved."
+    ]
+  ],
+  "pipeline": [
+    [
+      "A quarter ends",
+      "This company's December quarter ended on the last day of the year. But a measurement date and a publication date are two different events."
+    ],
+    [
+      "The filing becomes available",
+      "Move to January thirty first. The latest public assets are still about eight hundred fifty two million dollars, from September. The December filing arrives on February twenty third."
+    ],
+    [
+      "Make a decision, then observe a return",
+      "At the end of February we can use the new eight hundred thirty one million dollar balance. We form weights then, and evaluate them against March returns. That ordering is how we avoid seeing the answer early."
+    ]
+  ],
+  "signals": [
+    [
+      "Sort before looking at returns",
+      "At month end, rank eligible companies using the information then available. Take the highest and lowest fifths. Compare their equally weighted returns one month later."
+    ],
+    [
+      "Ask how repeatable the spread was",
+      "A spread needs a scale for uncertainty. Divide the average monthly spread by its serial correlation robust standard error. All fourteen candidates faced the same signed hurdle, strictly greater than three."
+    ],
+    [
+      "Turn three directions into one forecast",
+      "Slow asset growth, high cash flow yield, and high forward earnings yield passed. Orient and standardize each signal, then give the three equal weight. A fixed information coefficient and trailing volatility convert the combined score to a monthly forecast."
+    ]
+  ],
+  "risk": [
+    [
+      "A forecast asks for a tilt",
+      "A forecast tells us which direction to lean. The portfolio starts from benchmark weights. Moving a dollar into one holding means taking a dollar out of another."
+    ],
+    [
+      "Give the tilt a boundary",
+      "For company C zero one four seven in the first rebalance, the strategy leans up to the stock limit. Two percentage points above a small benchmark weight is still a small fraction of the entire fund."
+    ],
+    [
+      "Check the whole book",
+      "Stocks move together. Five common risk factors estimated from thirty six months of returns help price that shared risk. Sector limits, trading costs, liquidity, and a five percent predicted tracking error budget shape the final weights."
+    ]
+  ],
+  "backtest": [
+    [
+      "Hold the weights for one month",
+      "Start with benchmark holdings. Trade into the new portfolio, then earn the next month's total returns. If a held company delists, its final return still belongs in the ledger."
+    ],
+    [
+      "Reconcile gross and net",
+      "In January two thousand one, the fund beat the benchmark by just over three percentage points before costs. Trading consumed about half a percentage point. The difference is what the fund kept."
+    ],
+    [
+      "Read the annual average in dollars",
+      "Across one hundred sixty eight months, multiply the average monthly active return by twelve. On a fixed billion dollars, that gives forty nine point six million gross, less six point nine million in costs. The annual average net is forty two point seven million dollars."
+    ]
+  ],
+  "capacity": [
+    [
+      "Locate the contribution",
+      "A company contributes its active weight times its return. Add those contributions within a sector. In January, financials added about one point one percentage points of gross active return."
+    ],
+    [
+      "Increase the size of one order",
+      "Imagine trading half a percent of fund assets in one stock with twenty five million dollars of daily volume. A one billion dollar fund trades five million dollars. A four billion dollar fund trades twenty million."
+    ],
+    [
+      "Watch the square root",
+      "That makes the trade four times larger, and doubles the market impact per dollar. The half spread stays fixed. This teaches the cost model for one order. Measuring whole fund capacity still requires a portfolio study."
+    ]
+  ],
+  "briefing": [
+    [
+      "Make a claim with a period",
+      "Our strongest defensible headline is a development result. Trading the three selected signals earned four point two seven percent annualized net active return from two thousand one through twenty fourteen."
+    ],
+    [
+      "Put the risk beside the return",
+      "Average predicted tracking error was four point four six percent. Realized net tracking error was five point five four percent. A risk budget sets a limit inside the model. Actual volatility can exceed it."
+    ],
+    [
+      "Identify the next test",
+      "We selected the three signals in the same years we traded them. Next come attribution and capacity, then a frozen specification and one validation run. The checkpoint is evidence worth examining, and the holdout is still an open question."
+    ]
+  ]
+}
