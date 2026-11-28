@@ -1,0 +1,9 @@
+# Three-signal checkpoint alpha
+
+At each month-end the checkpoint equally weights lower asset growth, higher operating cash-flow yield, and higher forward earnings yield. These are the three signals that passed the registered spread test over 2001–2014. Choosing the signals using that period makes the resulting portfolio backtest a **development result**, including its early years.
+
+For current benchmark members, clip each observed raw signal at the contemporaneous 2.5th and 97.5th percentiles, subtract its cross-sectional mean and divide by its population standard deviation. Missing or constant inputs contribute zero, with each signal retaining its one-third weight. Reverse the standardized asset-growth sign. Rescale the combined score to unit cross-sectional standard deviation when it varies. A member missing all three inputs has score zero. These rules were fixed before the portfolio run.
+
+The monthly expected active return is `alpha = 0.03 × monthly volatility × score`. The IC of 0.03 is a fixed modeling assumption for the checkpoint. Volatility is the sample standard deviation over the last 24 calendar months, including the decision month, with at least 12 returns. A missing or zero estimate uses the current valid-member median, or 6% monthly if none exists. Model weights and the IC assumption are constant across the development backtest.
+
+The accounting screen, published-quarter rules and definition of each raw feature are shared with the [research pipeline](../research_data/README.md). The strategy calls `CheckpointAlpha().forecast(data, date)` from [checkpoint_alpha.py](../checkpoint_alpha.py). It uses only reports published by the decision date, current benchmark membership, same-month cap and estimates, and realized return history. No saved research results enter that function.
