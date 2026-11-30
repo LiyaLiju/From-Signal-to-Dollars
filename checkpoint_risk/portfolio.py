@@ -17,6 +17,7 @@ ADV_LIMIT = 0.20
 COST_HORIZON = 3
 REFERENCE_ADV = 0.10
 NUMERIC_TOL = 1e-7
+DUST_WEIGHT = 1e-8   # small enough that dropping it keeps sector limits within NUMERIC_TOL
 
 
 def _solve(benchmark, drift, alpha, risk, sector_matrix, capacity, linear_fee,
@@ -98,8 +99,9 @@ def _weights(args):
     raw = benchmark + np.asarray(solution.x[:len(benchmark)])
     if raw.min() < -NUMERIC_TOL or abs(raw.sum() - 1) > NUMERIC_TOL:
         raise RuntimeError("Solver violated the long-only budget")
-    weights = raw.clip(min=0)
-    weights[np.argmax(weights)] += 1 - weights.sum()
+    # Interior-point solutions leave many ~1e-9 positions; holding them is not a decision.
+    weights = np.where(raw < DUST_WEIGHT, 0.0, raw)
+    weights /= weights.sum()
     return weights, excess_budget, repaired
 
 
