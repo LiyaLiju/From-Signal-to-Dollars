@@ -1,0 +1,65 @@
+"""Equal-weight monthly alpha for the Group 1 checkpoint. Returns use decimals."""
+
+import numpy as np
+import pandas as pd
+
+from research_data.accounts import disclosure_snapshots
+
+
+SIGNALS = ("asset_growth_yoy", "cash_flow_yield", "forward_earnings_yield")
+ASSUMED_IC = 0.03
+
+
+def _month(frame, date):
+    return frame.loc[frame["date"].eq(date)].set_index("company_id", verify_integrity=True)
+
+
+def _standardize(series):
+    """Bound the observed cross section at 2.5/97.5%, standardize, fill missing at neutral."""
+    valid = series.replace([np.inf, -np.inf], np.nan).dropna()
+    if len(valid) < 2:
+        return pd.Series(0.0, index=series.index)
+    lo, hi = valid.quantile([0.025, 0.975])
+    bounded = valid.clip(lo, hi)
+    scale = bounded.std(ddof=0)
+    if scale <= np.finfo(float).eps:
+        return pd.Series(0.0, index=series.index)
+    return ((bounded - bounded.mean()) / scale).reindex(series.index, fill_value=0.0)
+
+
+class CheckpointAlpha:
+    """Compute forecasts as of one decision from the engine's supplied tables."""
+
+    def forecast(self, data, date):
+        date = pd.Timestamp(date)
+        benchmark = _month(data["benchmark"], date)
+        members = benchmark.index
+        caps = _month(data["market_cap"], date)["market_cap"].reindex(members)
+        caps = caps.where(caps.gt(0))
+        estimates = _month(data["estimates"], date).reindex(members)
+        raw = pd.DataFrame(index=members, columns=SIGNALS, dtype=float)
+        raw["forward_earnings_yield"] = estimates["earnings_forecast_12m"].where(
+            estimates["n_analysts"].gt(0)) / caps
+        accounts = data["fundamentals"]
+        known = accounts.loc[accounts.report_date.le(date) & accounts.company_id.isin(members)]
+        if not known.empty:
+            current = disclosure_snapshots(known, latest_only=True).set_index("company_id")
+            raw["asset_growth_yoy"] = current["total_assets_usable"] / current["assets_year_ago"] - 1
+            raw["cash_flow_yield"] = current["operating_cash_flow_ttm"] / caps
+
+        z = raw.apply(_standardize)
+        score = (-z["asset_growth_yoy"] + z["cash_flow_yield"] + z["forward_earnings_yield"]) / 3
+        # Calibrate the composite to one cross-sectional standard deviation. Names
+        # missing all inputs have zero contributions and keep a neutral score.
+        scale = score.std(ddof=0)
+        if pd.notna(scale) and scale > np.finfo(float).eps:
+            score = score / scale
+
+        returns = data["returns"]
+        history = returns.loc[(returns.date > date - pd.offsets.MonthEnd(24))
+                              & (returns.date <= date) & returns.company_id.isin(members)]
+        stats = history.groupby("company_id")["ret"].agg(["count", "std"]).reindex(members)
+        volatility = stats["std"].where((stats["count"] >= 12) & stats["std"].gt(0))
+        fallback = volatility.dropna().median() if volatility.notna().any() else 0.06
+        volatility = volatility.fillna(fallback)
+        return raw.assign(score=score, volatility=volatility, alpha=ASSUMED_IC * volatility * score)

@@ -1,0 +1,53 @@
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from checkpoint_alpha import ASSUMED_IC, CheckpointAlpha, SIGNALS, _standardize
+from research_data import build_panel
+from signal_research.source import load_development
+
+
+class CheckpointAlphaTests(unittest.TestCase):
+    def test_bounded_scores_keep_missing_and_constant_neutral(self):
+        x = pd.Series([np.nan, -1., 0., 1., np.inf, 5000.])
+        z = _standardize(x)
+        self.assertEqual(z.iloc[0], 0)
+        self.assertEqual(z.iloc[4], 0)
+        self.assertAlmostEqual(z.sum(), 0)
+        self.assertTrue(z.iloc[[1, 2, 3, 5]].is_monotonic_increasing)
+        np.testing.assert_allclose(_standardize(pd.Series([3., 3., np.nan])), 0.)
+
+    def test_asof_forecast_matches_registered_features_and_physical_cutoff(self):
+        # Rebuild the base research features for an early decision. Future rows are
+        # supplied to forecast in one run and physically absent in the other.
+        from fp_engine import cut_data
+        date = pd.Timestamp("2001-12-31")
+        data, _ = load_development(Path(__file__).resolve().parents[1] / "data")
+        early = cut_data(data, date)
+        panel = build_panel(early)
+        expected = panel.loc[(panel.date == date) & panel.eligible].set_index("company_id")
+        model = CheckpointAlpha()
+        current = model.forecast(early, date).sort_index()
+        pd.testing.assert_frame_equal(current, model.forecast(data, date).sort_index())
+        pd.testing.assert_frame_equal(current[list(SIGNALS)], expected[list(SIGNALS)].sort_index())
+        self.assertEqual(len(current), 500)
+        self.assertAlmostEqual(current.score.std(ddof=0), 1.0)
+        self.assertAlmostEqual(current.score.mean(), 0.0)
+        self.assertTrue(np.isfinite(current.alpha).all())
+        np.testing.assert_allclose(current.alpha, ASSUMED_IC * current.volatility * current.score)
+        for signal in SIGNALS:
+            self.assertGreater(current[signal].notna().sum(), 100)
+        signed = (-_standardize(current.asset_growth_yoy) + _standardize(current.cash_flow_yield)
+                  + _standardize(current.forward_earnings_yield)) / 3
+        np.testing.assert_allclose(current.score, signed / signed.std(ddof=0))
+        # An issuer with all three inputs removed retains neutral alpha.
+        name = current.index[0]
+        early["fundamentals"] = early["fundamentals"].loc[early["fundamentals"].company_id != name]
+        early["estimates"] = early["estimates"].loc[early["estimates"].company_id != name]
+        self.assertEqual(model.forecast(early, date).at[name, "alpha"], 0.)
+
+
+if __name__ == "__main__":
+    unittest.main()
