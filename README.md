@@ -12,6 +12,10 @@ This folder contains everything your group needs for the final project, "From Si
 
 Install: `pip install numpy pandas` (the engine needs nothing else; your own code may use any library, but the sealed test must be able to install it with pip).
 
+## Research data pipeline
+
+Run `python3 -m research_data` from the repository root to export the point-in-time development panel. The [feature guide](research_data/README.md) covers the Python API, timing, units, quality flags and validation command.
+
 ## Local data terminal
 
 The read-only terminal provides company charts, comparisons, all source records with CSV export, and data-quality views. It reads this repository's existing `data/` directory automatically.
