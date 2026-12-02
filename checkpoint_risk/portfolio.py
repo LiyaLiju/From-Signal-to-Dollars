@@ -134,10 +134,16 @@ def build_weights(data, date, current_weights, forecast):
     daily_vol = history.tail(12).std().where(history.tail(12).count() >= 6) / np.sqrt(21)
     vol_default = daily_vol.median() if daily_vol.notna().any() else 0.08 / np.sqrt(21)
     vol = daily_vol.reindex(members).fillna(vol_default).to_numpy()
-    cap = at_date("market_cap", "market_cap").reindex(members).to_numpy()
-    adv = at_date("liquidity", "adv_usd_m").reindex(members).to_numpy()
-    if not np.isfinite(adv).all() or (adv <= 0).any():
-        raise ValueError("Expected positive current ADV in USD millions")
+    def size(name, column):
+        # Missing or nonpositive values take the month's median, as the engine's cost charge does.
+        values = at_date(name, column).reindex(members)
+        values = values.where(values > 0)
+        if values.isna().all():
+            raise ValueError(f"No usable {column} on {date.date()}")
+        return values.fillna(values.median()).to_numpy()
+
+    cap = size("market_cap", "market_cap")
+    adv = size("liquidity", "adv_usd_m")
     spread = half_spread_bp(cap, date.year) / 1e4
     linear_fee = (spread + 0.5 * Y_IMPACT * vol * np.sqrt(REFERENCE_ADV)) / COST_HORIZON
     quadratic_fee = Y_IMPACT * vol * AUM_M / (adv * np.sqrt(REFERENCE_ADV) * COST_HORIZON)

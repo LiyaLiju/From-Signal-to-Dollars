@@ -6,6 +6,7 @@
   "avg_holdings": 78.22619047619048,
   "cost_pa": 0.006924509942687403,
   "cost_usd_pa": 6924509.9426874025,
+  "fallback_months": 0,
   "first_decision": "2000-12-31",
   "first_month": "2001-01-31",
   "gross_active_usd_pa": 49597303.525441706,

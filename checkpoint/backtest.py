@@ -35,7 +35,7 @@ def run(output):
         forecasts.append({field: diagnostics.get(field, np.nan)
                           for field in ("predicted_te_annual", "transfer_coefficient", "liquidity_repair",
                                         "member_adv_excess_weight", "max_abs_active_weight",
-                                        "max_abs_sector_active", "forced_exit_weight")})
+                                        "max_abs_sector_active", "forced_exit_weight", "fallback")})
         return weights
 
     monthly, summary = fp_engine.run_backtest(
@@ -60,6 +60,7 @@ def run(output):
         summary["mean_" + field] = float(values.mean()) if len(values) else None
         summary[field + "_months"] = len(values)
     summary["liquidity_repair_months"] = int(monthly.liquidity_repair.sum())
+    summary["fallback_months"] = int(monthly.fallback.eq(True).sum())
     for field in ("member_adv_excess_weight", "max_abs_active_weight", "max_abs_sector_active"):
         summary["peak_" + field] = float(monthly[field].max())
     # Stage and verify all calculations before replacing prior result files.

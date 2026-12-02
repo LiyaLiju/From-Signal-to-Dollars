@@ -100,6 +100,31 @@ class PortfolioTests(unittest.TestCase):
         self.assertAlmostEqual(d["member_adv_excess_weight"], minimum, places=6)
         self.assertLessEqual(d["predicted_te_annual"], TE_ANNUAL + 1e-7)
 
+    def test_missing_size_inputs_take_the_monthly_median(self):
+        date, data, bench, forecasts = market(10)
+        baseline, _ = build_weights(data, date, bench, forecasts)
+        data["market_cap"].loc[0, "market_cap"] = np.nan
+        data["liquidity"].loc[1, "adv_usd_m"] = 0.
+        data["liquidity"] = data["liquidity"].drop(index=2)
+        w, _ = build_weights(data, date, bench, forecasts)
+        pd.testing.assert_series_equal(w, baseline, atol=1e-7)
+
+
+class StrategyTests(unittest.TestCase):
+    def test_failed_month_holds_surviving_positions(self):
+        date, data, bench, _ = market(4)
+        build = load_strategy(ROOT / "strategy.py")
+        build.__globals__["build_weights"] = lambda *args: 1 / 0
+        current = pd.Series({"S000": .5, "S001": .3, "EXIT": .2})
+        with self.assertWarns(UserWarning):
+            w = build(data, date, current)
+        pd.testing.assert_series_equal(w, pd.Series({"S000": .625, "S001": .375, "S002": 0., "S003": 0.},
+                                                    name="weight").rename_axis("company_id"))
+        self.assertEqual(build.__globals__["last_diagnostics"](), {"fallback": True})
+        with self.assertWarns(UserWarning):
+            w = build(data, date, pd.Series(dtype=float))
+        pd.testing.assert_series_equal(w, bench.rename("weight"))
+
 
 class EngineTests(unittest.TestCase):
     def test_development_engine_and_asof_invariance(self):
