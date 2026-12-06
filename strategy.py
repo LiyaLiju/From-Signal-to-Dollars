@@ -5,7 +5,7 @@ import warnings
 import pandas as pd
 
 from checkpoint_alpha import CheckpointAlpha
-from checkpoint_risk.portfolio import build_weights
+from checkpoint_risk.portfolio import build_weights, fallback_weights
 
 
 _alpha = CheckpointAlpha()
@@ -20,20 +20,9 @@ def build_portfolio(data, date, current_weights):
         forecast = _alpha.forecast(data, date)
         weights, _diagnostics = build_weights(data, date, current_weights, forecast)
     except Exception as exc:
-        # One failed month must not end the sealed run: hold what we can and stay invested.
-        warnings.warn(f"{pd.Timestamp(date).date()}: holding fallback portfolio after {exc!r}")
-        weights = _fallback(data, date, current_weights)
-        _diagnostics = {"fallback": True}
+        warnings.warn(f"{pd.Timestamp(date).date()}: using fallback portfolio after {exc!r}")
+        weights, _diagnostics = fallback_weights(data, date, current_weights)
     return weights
-
-
-def _fallback(data, date, current_weights):
-    """Drifted holdings that are still members, else the benchmark."""
-    bench = data["benchmark"]
-    bench = bench.loc[bench.date.eq(pd.Timestamp(date))].groupby("company_id").weight.sum()
-    held = current_weights.reindex(bench.index).fillna(0).clip(lower=0)
-    weights = held if held.sum() > 0 else bench
-    return (weights / weights.sum()).rename("weight")
 
 
 def last_diagnostics():
