@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 import fp_engine
+from checkpoint_risk.portfolio import NUMERIC_TOL, TE_ANNUAL
 from .audit import reconcile
 from .source import AUM, DECISIONS, FIRST_DECISION, LAST_DECISION, ROOT, load_inputs
 
@@ -32,6 +33,9 @@ def run(output):
         # The instructor engine drops weights <= 1e-12 before charging or earning.
         positions[date] = weights[weights > 1e-12].copy()
         diagnostics = last_diagnostics()
+        predicted_te = diagnostics.get("predicted_te_annual", np.nan)
+        if not 0 <= predicted_te <= TE_ANNUAL + NUMERIC_TOL:
+            raise ValueError(f"{date.date()}: invalid predicted tracking error {predicted_te!r}")
         forecasts.append({field: diagnostics.get(field, np.nan)
                           for field in ("predicted_te_annual", "transfer_coefficient", "liquidity_repair",
                                         "member_adv_excess_weight", "max_abs_active_weight",
@@ -45,12 +49,17 @@ def run(output):
     monthly = pd.concat([monthly.reset_index(drop=True), pd.DataFrame(forecasts)], axis=1)
     # Wall-clock time varies with hardware and is not an economic result.
     del summary["run_seconds"]
+    excess_returns = monthly.fund_net - monthly.rf
+    excess_vol = excess_returns.std(ddof=1)
     summary.update({
         "aum_usd": AUM, "sample": "development", "first_decision": FIRST_DECISION.date().isoformat(),
         "last_decision": LAST_DECISION.date().isoformat(),
         "gross_active_usd_pa": AUM * summary["active_return_gross_pa"],
         "net_active_usd_pa": AUM * summary["active_return_net_pa"],
         "cost_usd_pa": AUM * summary["cost_pa"],
+        "sharpe_ratio_net": np.sqrt(12) * excess_returns.mean() / excess_vol if excess_vol > 0 else None,
+        "predicted_te_ceiling_annual": TE_ANNUAL,
+        "max_predicted_te_annual": float(monthly.predicted_te_annual.max()),
         "realized_gross_te_annual": np.sqrt(12) * monthly.active_gross.std(ddof=1),
         "held_delistings": int(monthly.held_delistings.sum()),
         "member_months_audited": len(holdings),
