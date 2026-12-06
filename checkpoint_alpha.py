@@ -15,16 +15,13 @@ def _month(frame, date):
 
 
 def _standardize(series):
-    """Bound the observed cross section at 2.5/97.5%, standardize, fill missing at neutral."""
+    """Standardize finite members' percentile ranks, with ties averaged and missing scores neutral."""
     valid = series.replace([np.inf, -np.inf], np.nan).dropna()
-    if len(valid) < 2:
+    ranks = valid.rank(method="average", pct=True)
+    scale = ranks.std(ddof=0)
+    if len(ranks) < 2 or scale <= np.finfo(float).eps:
         return pd.Series(0.0, index=series.index)
-    lo, hi = valid.quantile([0.025, 0.975])
-    bounded = valid.clip(lo, hi)
-    scale = bounded.std(ddof=0)
-    if scale <= np.finfo(float).eps:
-        return pd.Series(0.0, index=series.index)
-    return ((bounded - bounded.mean()) / scale).reindex(series.index, fill_value=0.0)
+    return ((ranks - ranks.mean()) / scale).reindex(series.index, fill_value=0.0)
 
 
 class CheckpointAlpha:
