@@ -20,6 +20,10 @@ class FactorRisk:
         exposure = self.loadings.T @ active
         return float(np.sqrt(12 * (exposure @ exposure + self.specific @ (active ** 2))))
 
+    def scaled(self, factor):
+        """The same model with every volatility multiplied by factor."""
+        return FactorRisk(self.loadings * factor, self.specific * factor ** 2)
+
     def ideal_active(self, alpha):
         """Solve the fully invested unconstrained mean-variance problem up to scale."""
         inv_d = 1 / self.specific

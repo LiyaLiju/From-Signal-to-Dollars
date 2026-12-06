@@ -133,7 +133,7 @@ def _size(table, date, column, members):
     return values.fillna(values.median()).to_numpy()
 
 
-def _verified_carry(data, date, bench, drift):
+def _verified_carry(data, date, bench, drift, risk_scale=1.0):
     """Return a verified portfolio and its exposures, or use the current benchmark."""
     benchmark = (bench, 0., 0.)
     total = drift.sum()
@@ -156,7 +156,7 @@ def _verified_carry(data, date, bench, drift):
         measurable = (history.count() >= MIN_MONTHS) & history.std().gt(1e-12)
         if not measurable.any():
             return benchmark
-        predicted_te = fit_risk(history, sector).tracking_error(active.to_numpy())
+        predicted_te = fit_risk(history, sector).scaled(risk_scale).tracking_error(active.to_numpy())
     except Exception:
         # If exposure cannot be verified, exactly matching the benchmark has zero active risk.
         return benchmark
@@ -165,12 +165,12 @@ def _verified_carry(data, date, bench, drift):
     return carry, predicted_te, sector_active
 
 
-def fallback_weights(data, date, current_weights):
+def fallback_weights(data, date, current_weights, risk_scale=1.0):
     """Use verified drift or the benchmark, and account for the required trades."""
     date = pd.Timestamp(date)
     bench = _benchmark(data, date)
     drift = current_weights.reindex(bench.index, fill_value=0.)
-    weights, predicted_te, sector_active = _verified_carry(data, date, bench, drift)
+    weights, predicted_te, sector_active = _verified_carry(data, date, bench, drift, risk_scale)
     trade = (weights - drift).abs()
     excess = 0.
     if trade.ne(0).any():
@@ -183,6 +183,8 @@ def fallback_weights(data, date, current_weights):
     diagnostics = {
         "fallback": True,
         "predicted_te_annual": float(predicted_te),
+        "raw_predicted_te_annual": float(predicted_te) / risk_scale,
+        "risk_scale": float(risk_scale),
         "transfer_coefficient": np.nan,
         "active_share": float(active.abs().sum() / 2),
         "max_abs_active_weight": float(active.abs().max()),
@@ -194,7 +196,10 @@ def fallback_weights(data, date, current_weights):
     return weights.rename("weight"), diagnostics
 
 
-def build_weights(data, date, current_weights, forecast):
+def build_weights(data, date, current_weights, forecast, risk_scale=1.0):
+    """Optimize target weights. risk_scale multiplies every modeled volatility."""
+    if not np.isfinite(risk_scale) or risk_scale <= 0:
+        raise ValueError("risk_scale must be positive")
     date = pd.Timestamp(date)
     bench = _benchmark(data, date)
     members = bench.index
@@ -208,7 +213,7 @@ def build_weights(data, date, current_weights, forecast):
                                        shape=(len(sector_names), len(members)))
 
     history = return_history(data["returns"], date)
-    risk = fit_risk(history.reindex(columns=members), sector)
+    risk = fit_risk(history.reindex(columns=members), sector).scaled(risk_scale)
     daily_vol = history.tail(12).std().where(history.tail(12).count() >= 6) / np.sqrt(21)
     vol_default = daily_vol.median() if daily_vol.notna().any() else 0.08 / np.sqrt(21)
     vol = daily_vol.reindex(members).fillna(vol_default).to_numpy()
@@ -238,6 +243,8 @@ def build_weights(data, date, current_weights, forecast):
         tc = float(np.corrcoef(active, demand)[0, 1])
     diagnostics = {
         "predicted_te_annual": predicted_te,
+        "raw_predicted_te_annual": predicted_te / risk_scale,
+        "risk_scale": float(risk_scale),
         "transfer_coefficient": tc,
         "active_share": float(np.abs(active).sum() / 2),
         "max_abs_active_weight": float(np.abs(active).max()),
