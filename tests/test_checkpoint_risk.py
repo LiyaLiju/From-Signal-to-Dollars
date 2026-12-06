@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pandas as pd
 
+from checkpoint_risk.calibration import RiskCalibration
 from checkpoint_risk.portfolio import AUM_M, ADV_LIMIT, NAME_LIMIT, SECTOR_LIMIT, TE_ANNUAL, build_weights, fallback_weights
 from checkpoint_risk.risk import fit_risk
 from fp_engine import cut_data, load_cost_model, load_strategy, run_backtest
@@ -38,6 +39,51 @@ class RiskTests(unittest.TestCase):
         fallback = fit_risk(returns.iloc[:5], sector)
         np.testing.assert_allclose(fallback.specific, .08 ** 2)
         np.testing.assert_allclose(fallback.ideal_active(alpha), (alpha - alpha.mean()) / .08 ** 2)
+        doubled = risk.scaled(2.)
+        self.assertAlmostEqual(doubled.tracking_error(demand), 2 * risk.tracking_error(demand))
+        np.testing.assert_allclose(doubled.ideal_active(alpha), risk.ideal_active(alpha) / 4)
+
+
+class CalibrationTests(unittest.TestCase):
+    MONTHS = pd.date_range("2000-01-31", periods=45, freq=pd.offsets.MonthEnd())
+    RAW_TE = .01 * np.sqrt(12)  # 1% a month
+
+    def setUp(self):
+        rng = np.random.default_rng(11)
+        self.active = rng.normal(0., .015, len(self.MONTHS))
+        bench = rng.normal(.01, .04, len(self.MONTHS))
+        self.data = {
+            "returns": pd.DataFrame({"date": self.MONTHS, "company_id": "A", "ret": bench + self.active}),
+            "benchmark_returns": pd.DataFrame({"date": self.MONTHS, "bench_ret": bench}),
+        }
+
+    def scales(self, calibration, dates, raw_te=RAW_TE):
+        out = []
+        for date in dates:
+            known = {name: table.loc[table.date <= date] for name, table in self.data.items()}
+            out.append(calibration.scale(known, date))
+            # B is dust; the decision holds only A for the following month.
+            calibration.record(date, pd.Series({"A": 1., "B": 1e-13}), raw_te)
+        return out
+
+    def test_scale_is_recent_root_mean_square_miss(self):
+        calibration = RiskCalibration()
+        scales = self.scales(calibration, self.MONTHS)
+        # The decision at month j has seen months 1..j realize.
+        np.testing.assert_array_equal(scales[:12], 1.)
+        for j in (12, 30, 44):
+            z = self.active[max(1, j - 35):j + 1] / .01
+            self.assertAlmostEqual(scales[j], np.sqrt(np.mean(z ** 2)))
+        self.assertGreater(min(scales[12:]), 1.)  # a 1.5% miss against a 1% forecast
+        # Restarting from an earlier date forgets later decisions.
+        self.assertEqual(calibration.scale(self.data, self.MONTHS[5]), 1.)
+
+    def test_scale_is_clipped(self):
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=1e-4)[-1], 2.)
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=10.)[-1], .5)
+        # A zero forecast (benchmark holding) gives no observation.
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:20], raw_te=0.)[-1], 1.)
+
 
 
 def market(n):
@@ -76,6 +122,16 @@ class PortfolioTests(unittest.TestCase):
         self.assertAlmostEqual(d["predicted_te_annual"], TE_ANNUAL, places=5)
         self.assertFalse(d["liquidity_repair"])
         self.assertTrue(np.isfinite(d["transfer_coefficient"]))
+        self.assertEqual(d["risk_scale"], 1.)
+
+        # Doubling modeled risk halves the raw-model risk the optimizer may take.
+        w, d = build_weights(data, date, bench, forecasts, risk_scale=2.)
+        self.assertAlmostEqual(d["predicted_te_annual"], TE_ANNUAL, places=5)
+        self.assertAlmostEqual(d["raw_predicted_te_annual"], TE_ANNUAL / 2, places=5)
+        self.assertAlmostEqual(fit_risk(data["returns"].pivot(index="date", columns="company_id", values="ret"),
+                                        sectors).tracking_error((w - bench).to_numpy()), TE_ANNUAL / 2, places=5)
+        with self.assertRaisesRegex(ValueError, "risk_scale"):
+            build_weights(data, date, bench, forecasts, risk_scale=0.)
 
     def test_trades_use_drift_and_exit_proceeds(self):
         date, data, bench, forecasts = market(10)
@@ -199,6 +255,7 @@ class EngineTests(unittest.TestCase):
         fresh = load_strategy(ROOT / "strategy.py")
         pd.testing.assert_series_equal(baseline, fresh(sample, date, drift))
         self.assertEqual(first, fresh.__globals__["last_diagnostics"]())
+        self.assertEqual(first["risk_scale"], 1.)  # no completed months to calibrate on
         sample = cut_data(development, later)
         months, summary = run_backtest(build, sample, load_cost_model(ROOT / "data"),
                                        date, pd.Timestamp("2001-01-31"), verbose=False)
