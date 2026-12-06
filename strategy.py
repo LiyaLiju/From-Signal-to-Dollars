@@ -1,8 +1,16 @@
 """Course engine entry point for the $1bn three-signal development checkpoint."""
 
+import os
+import sys
 import warnings
 
 import pandas as pd
+
+# The engine loads this file by path, so a runner outside this folder cannot otherwise
+# import the project's own modules. Put this folder first on the import path.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 
 from checkpoint_alpha import CheckpointAlpha
 from checkpoint_risk.portfolio import build_weights
