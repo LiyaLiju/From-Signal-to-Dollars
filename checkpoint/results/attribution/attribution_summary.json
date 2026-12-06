@@ -1,0 +1,63 @@
+{
+  "months": 168,
+  "active_gross_annual": 0.04959730352544338,
+  "active_net_annual": 0.04267279358275421,
+  "contributions": {
+    "sectors": {
+      "annual": 0.006213127221907292,
+      "t_stat": 1.5944253672269966,
+      "share_of_active_variance": 0.004524060919237782
+    },
+    "beta": {
+      "annual": -0.002710377466496748,
+      "t_stat": -1.0747527142821869,
+      "share_of_active_variance": 0.03243872536089102
+    },
+    "size": {
+      "annual": 0.009069071901423486,
+      "t_stat": 1.2448065260367187,
+      "share_of_active_variance": 0.014974850187451148
+    },
+    "value": {
+      "annual": 0.005462354734632692,
+      "t_stat": 0.3739176637297241,
+      "share_of_active_variance": 0.35081258556596917
+    },
+    "momentum": {
+      "annual": 0.00013647472043885393,
+      "t_stat": 0.009951360274230842,
+      "share_of_active_variance": -0.04913400024978521
+    },
+    "selection": {
+      "annual": 0.0314266524135378,
+      "t_stat": 2.569405330620373,
+      "share_of_active_variance": 0.6463837782162363
+    },
+    "cost": {
+      "annual": -0.006924509942686864,
+      "t_stat": -11.093858258322653,
+      "share_of_active_variance": null
+    }
+  },
+  "average_active_exposure": {
+    "beta": 0.14109853675517822,
+    "size": -1.1318021965127147,
+    "value": 1.2111116899851189,
+    "momentum": -0.42708473994192936,
+    "abs_sector_active": 0.18610738802086774
+  },
+  "factor_regression_net_active": {
+    "months": 168,
+    "alpha_annual": 0.02879567366703411,
+    "alpha_t": 2.2258901410524587,
+    "r2": 0.25133502061698776,
+    "mkt_loading": -0.019764429403045847,
+    "smb_loading": 0.29204465697438325,
+    "hml_loading": 0.2670663617154644,
+    "mom_loading": 0.03541725032511908,
+    "mkt_t": -0.9076892151719904,
+    "smb_t": 4.412652254609568,
+    "hml_t": 5.568145513534879,
+    "mom_t": 0.4833526908388212
+  }
+}
