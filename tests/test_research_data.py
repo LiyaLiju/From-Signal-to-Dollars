@@ -73,6 +73,27 @@ class DisclosureTests(unittest.TestCase):
         self.assertEqual(row.earnings_ttm, 3 + 4 + 5 - 4)
         self.assertEqual(row.book_equity_usable, -30.)
 
+    def test_values_recorded_in_thousands_are_screened_only_for_positive_fields(self):
+        f = monthly_fixture()["fundamentals"].copy()
+        # Quarter 5 records assets and sales 1000x too small, as if entered in the wrong units.
+        f.loc[5, ["total_assets", "sales"]] = [0.24, 0.1]
+        # Cash flow and earnings can genuinely pass near zero and must stay usable.
+        f.loc[6, ["operating_cash_flow", "earnings"]] = [0.01, 0.02]
+        snapshots = disclosure_snapshots(f)
+        row = snapshots.iloc[5]
+        self.assertEqual(row.total_assets, 0.24)  # original value preserved
+        self.assertEqual(row.total_assets_quality, "small_magnitude")
+        self.assertEqual(row.sales_quality, "small_magnitude")
+        self.assertTrue(pd.isna(row.total_assets_usable))
+        self.assertTrue(pd.isna(row.sales_ttm))
+        # A year later the bad quarter is the comparison point, so asset growth is unknown.
+        self.assertTrue(pd.isna(snapshots.iloc[9].assets_year_ago))
+        self.assertEqual(snapshots.iloc[10].assets_year_ago, 240.)
+        near_zero = snapshots.iloc[6]
+        self.assertEqual(near_zero.operating_cash_flow_quality, "ok")
+        self.assertEqual(near_zero.earnings_quality, "ok")
+        self.assertAlmostEqual(near_zero.operating_cash_flow_ttm, 15. * 3 + 0.01)
+
 
 class TimingTests(unittest.TestCase):
     def test_full_panel_matches_inputs_physically_cut_at_decision(self):
@@ -148,6 +169,17 @@ class TimingTests(unittest.TestCase):
 
 
 class CourseDataTests(unittest.TestCase):
+    def test_assets_recorded_1000x_too_small_do_not_reach_asset_growth(self):
+        # C0007's Oct 2007 quarter (published Dec 5, 2007) records assets of 4.49 against
+        # about 4,670 before and after. Unscreened, it reads as -99.9% asset growth.
+        f = load_data(Path(__file__).resolve().parents[1] / "data")["fundamentals"]
+        known = f.loc[f.company_id.eq("C0007") & f.report_date.le("2007-12-31")]
+        current = disclosure_snapshots(known, latest_only=True).iloc[0]
+        self.assertEqual(current.fiscal_period_end, pd.Timestamp("2007-10-31"))
+        self.assertEqual(current.total_assets, 4.49)
+        self.assertEqual(current.total_assets_quality, "small_magnitude")
+        self.assertTrue(pd.isna(current.total_assets_usable / current.assets_year_ago - 1))
+
     def test_development_universe_and_benchmark_reproduction(self):
         data = load_data(Path(__file__).resolve().parents[1] / "data")
         p = build_panel(data)
