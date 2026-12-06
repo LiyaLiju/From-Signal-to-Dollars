@@ -4,11 +4,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
 
-from checkpoint_risk.portfolio import AUM_M, ADV_LIMIT, NAME_LIMIT, SECTOR_LIMIT, TE_ANNUAL, build_weights
+from checkpoint_risk.calibration import RiskCalibration
+from checkpoint_risk.portfolio import AUM_M, ADV_LIMIT, NAME_LIMIT, SECTOR_LIMIT, TE_ANNUAL, build_weights, fallback_weights
 from checkpoint_risk.risk import fit_risk
 from fp_engine import cut_data, load_cost_model, load_strategy, run_backtest
 from signal_research.source import load_development
@@ -41,6 +43,51 @@ class RiskTests(unittest.TestCase):
         fallback = fit_risk(returns.iloc[:5], sector)
         np.testing.assert_allclose(fallback.specific, .08 ** 2)
         np.testing.assert_allclose(fallback.ideal_active(alpha), (alpha - alpha.mean()) / .08 ** 2)
+        doubled = risk.scaled(2.)
+        self.assertAlmostEqual(doubled.tracking_error(demand), 2 * risk.tracking_error(demand))
+        np.testing.assert_allclose(doubled.ideal_active(alpha), risk.ideal_active(alpha) / 4)
+
+
+class CalibrationTests(unittest.TestCase):
+    MONTHS = pd.date_range("2000-01-31", periods=45, freq=pd.offsets.MonthEnd())
+    RAW_TE = .01 * np.sqrt(12)  # 1% a month
+
+    def setUp(self):
+        rng = np.random.default_rng(11)
+        self.active = rng.normal(0., .015, len(self.MONTHS))
+        bench = rng.normal(.01, .04, len(self.MONTHS))
+        self.data = {
+            "returns": pd.DataFrame({"date": self.MONTHS, "company_id": "A", "ret": bench + self.active}),
+            "benchmark_returns": pd.DataFrame({"date": self.MONTHS, "bench_ret": bench}),
+        }
+
+    def scales(self, calibration, dates, raw_te=RAW_TE):
+        out = []
+        for date in dates:
+            known = {name: table.loc[table.date <= date] for name, table in self.data.items()}
+            out.append(calibration.scale(known, date))
+            # B is dust; the decision holds only A for the following month.
+            calibration.record(date, pd.Series({"A": 1., "B": 1e-13}), raw_te)
+        return out
+
+    def test_scale_is_recent_root_mean_square_miss(self):
+        calibration = RiskCalibration()
+        scales = self.scales(calibration, self.MONTHS)
+        # The decision at month j has seen months 1..j realize.
+        np.testing.assert_array_equal(scales[:12], 1.)
+        for j in (12, 30, 44):
+            z = self.active[max(1, j - 35):j + 1] / .01
+            self.assertAlmostEqual(scales[j], np.sqrt(np.mean(z ** 2)))
+        self.assertGreater(min(scales[12:]), 1.)  # a 1.5% miss against a 1% forecast
+        # Restarting from an earlier date forgets later decisions.
+        self.assertEqual(calibration.scale(self.data, self.MONTHS[5]), 1.)
+
+    def test_scale_is_clipped(self):
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=1e-4)[-1], 2.)
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=10.)[-1], .5)
+        # A zero forecast (benchmark holding) gives no observation.
+        self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:20], raw_te=0.)[-1], 1.)
+
 
 
 def market(n):
@@ -79,6 +126,16 @@ class PortfolioTests(unittest.TestCase):
         self.assertAlmostEqual(d["predicted_te_annual"], TE_ANNUAL, places=5)
         self.assertFalse(d["liquidity_repair"])
         self.assertTrue(np.isfinite(d["transfer_coefficient"]))
+        self.assertEqual(d["risk_scale"], 1.)
+
+        # Doubling modeled risk halves the raw-model risk the optimizer may take.
+        w, d = build_weights(data, date, bench, forecasts, risk_scale=2.)
+        self.assertAlmostEqual(d["predicted_te_annual"], TE_ANNUAL, places=5)
+        self.assertAlmostEqual(d["raw_predicted_te_annual"], TE_ANNUAL / 2, places=5)
+        self.assertAlmostEqual(fit_risk(data["returns"].pivot(index="date", columns="company_id", values="ret"),
+                                        sectors).tracking_error((w - bench).to_numpy()), TE_ANNUAL / 2, places=5)
+        with self.assertRaisesRegex(ValueError, "risk_scale"):
+            build_weights(data, date, bench, forecasts, risk_scale=0.)
 
     def test_trades_use_drift_and_exit_proceeds(self):
         date, data, bench, forecasts = market(10)
@@ -115,19 +172,68 @@ class PortfolioTests(unittest.TestCase):
 
 
 class StrategyTests(unittest.TestCase):
-    def test_failed_month_holds_surviving_positions(self):
-        date, data, bench, _ = market(4)
+    def test_solver_failure_rejects_over_budget_holdings_and_reports_trades(self):
+        date, data, bench, forecasts = market(60)
+        current = bench + np.where(np.arange(len(bench)) % 2, .004, -.004)
+        returns = data["returns"].pivot(index="date", columns="company_id", values="ret")
+        sector = data["sectors"].set_index("company_id").sector
+        risk = fit_risk(returns, sector)
+        self.assertGreater(risk.tracking_error((current - bench).to_numpy()), TE_ANNUAL)
+        data["liquidity"]["adv_usd_m"] = 1.
         build = load_strategy(ROOT / "strategy.py")
-        build.__globals__["build_weights"] = lambda *args: 1 / 0
-        current = pd.Series({"S000": .5, "S001": .3, "EXIT": .2})
-        with self.assertWarns(UserWarning):
-            w = build(data, date, current)
-        pd.testing.assert_series_equal(w, pd.Series({"S000": .625, "S001": .375, "S002": 0., "S003": 0.},
-                                                    name="weight").rename_axis("company_id"))
-        self.assertEqual(build.__globals__["last_diagnostics"](), {"fallback": True})
-        with self.assertWarns(UserWarning):
-            w = build(data, date, pd.Series(dtype=float))
-        pd.testing.assert_series_equal(w, bench.rename("weight"))
+        failed_solver = Mock(side_effect=RuntimeError("forced solver failure"))
+        build.__globals__["build_weights"] = failed_solver
+        with patch.object(build.__globals__["_alpha"], "forecast", return_value=forecasts), \
+                self.assertWarnsRegex(UserWarning, "forced solver failure"):
+            weights = build(data, date, current)
+        failed_solver.assert_called_once()
+        pd.testing.assert_series_equal(weights, bench.rename("weight"))
+        diag = build.__globals__["last_diagnostics"]()
+        self.assertTrue(diag["fallback"])
+        self.assertAlmostEqual(diag["predicted_te_annual"], risk.tracking_error((weights - bench).to_numpy()))
+        self.assertTrue(diag["liquidity_repair"])
+        self.assertAlmostEqual(diag["member_adv_excess_weight"], 60 * (.004 - .2 / AUM_M))
+
+    def test_fallback_preserves_verified_carry_after_an_exit(self):
+        date, data, bench, _ = market(60)
+        carry = bench + np.where(np.arange(len(bench)) % 2, .001, -.001)
+        current = carry * .98
+        current.loc["EXIT"] = .02
+        weights, diag = fallback_weights(data, date, current)
+        pd.testing.assert_series_equal(weights, carry.rename("weight"))
+        history = data["returns"].pivot(index="date", columns="company_id", values="ret")
+        risk = fit_risk(history, data["sectors"].set_index("company_id").sector)
+        expected = risk.tracking_error((weights - bench).to_numpy())
+        self.assertGreater(expected, 0.)
+        self.assertLess(expected, TE_ANNUAL)
+        self.assertAlmostEqual(diag["predicted_te_annual"], expected)
+        self.assertAlmostEqual(diag["forced_exit_weight"], .02)
+        self.assertAlmostEqual(diag["member_adv_excess_weight"], 0.)
+
+    def test_fallback_rejects_unverifiable_risk_and_allocation_breaches(self):
+        date, data, bench, _ = market(60)
+        safe = bench + np.where(np.arange(len(bench)) % 2, .001, -.001)
+        name_breach = bench.copy()
+        name_breach.iloc[0] += .03
+        name_breach.iloc[1:4] -= .01
+        sector_breach = bench + np.choose(np.arange(len(bench)) % 3, [.004, -.002, -.002])
+        missing_returns = dict(data)
+        del missing_returns["returns"]
+        missing_sector_dates = dict(data, sectors=data["sectors"].drop(columns="ipo_date"))
+        unknown_sector = dict(data, sectors=data["sectors"].iloc[1:])
+        for inputs, current in [(missing_returns, safe), (missing_sector_dates, safe), (unknown_sector, safe),
+                                (data, name_breach), (data, sector_breach), (data, pd.Series(dtype=float))]:
+            with self.subTest():
+                weights, diag = fallback_weights(inputs, date, current)
+                pd.testing.assert_series_equal(weights, bench.rename("weight"))
+                self.assertEqual(diag["predicted_te_annual"], 0.)
+        data["liquidity"]["adv_usd_m"] = np.nan
+        _, diag = fallback_weights(data, date, name_breach)
+        self.assertTrue(np.isnan(diag["member_adv_excess_weight"]))
+
+        data["benchmark"].loc[0, "weight"] = np.nan
+        with self.assertRaisesRegex(ValueError, "current benchmark"):
+            fallback_weights(data, date, safe)
 
 
 class EngineTests(unittest.TestCase):
@@ -153,6 +259,7 @@ class EngineTests(unittest.TestCase):
         fresh = load_strategy(ROOT / "strategy.py")
         pd.testing.assert_series_equal(baseline, fresh(sample, date, drift))
         self.assertEqual(first, fresh.__globals__["last_diagnostics"]())
+        self.assertEqual(first["risk_scale"], 1.)  # no completed months to calibrate on
         sample = cut_data(development, later)
         months, summary = run_backtest(build, sample, load_cost_model(ROOT / "data"),
                                        date, pd.Timestamp("2001-01-31"), verbose=False)

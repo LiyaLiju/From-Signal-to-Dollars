@@ -13,10 +13,14 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from checkpoint_alpha import CheckpointAlpha
-from checkpoint_risk.portfolio import build_weights
+from checkpoint_risk.calibration import RiskCalibration
+from checkpoint_risk.portfolio import build_weights, fallback_weights
 
 
 _alpha = CheckpointAlpha()
+# The risk model under-predicted realized tracking error in development, so each
+# decision scales it by its recent forecast misses. Decisions must arrive in date order.
+_calibration = RiskCalibration()
 _diagnostics = {}
 
 
@@ -24,24 +28,15 @@ def build_portfolio(data, date, current_weights):
     """Return current benchmark members' target weights for the following month."""
     global _diagnostics
     _diagnostics = {}
+    scale = _calibration.scale(data, date)
     try:
         forecast = _alpha.forecast(data, date)
-        weights, _diagnostics = build_weights(data, date, current_weights, forecast)
+        weights, _diagnostics = build_weights(data, date, current_weights, forecast, risk_scale=scale)
     except Exception as exc:
-        # One failed month must not end the sealed run: hold what we can and stay invested.
-        warnings.warn(f"{pd.Timestamp(date).date()}: holding fallback portfolio after {exc!r}")
-        weights = _fallback(data, date, current_weights)
-        _diagnostics = {"fallback": True}
+        warnings.warn(f"{pd.Timestamp(date).date()}: using fallback portfolio after {exc!r}")
+        weights, _diagnostics = fallback_weights(data, date, current_weights, risk_scale=scale)
+    _calibration.record(date, weights, _diagnostics["raw_predicted_te_annual"])
     return weights
-
-
-def _fallback(data, date, current_weights):
-    """Drifted holdings that are still members, else the benchmark."""
-    bench = data["benchmark"]
-    bench = bench.loc[bench.date.eq(pd.Timestamp(date))].groupby("company_id").weight.sum()
-    held = current_weights.reindex(bench.index).fillna(0).clip(lower=0)
-    weights = held if held.sum() > 0 else bench
-    return (weights / weights.sum()).rename("weight")
 
 
 def last_diagnostics():
