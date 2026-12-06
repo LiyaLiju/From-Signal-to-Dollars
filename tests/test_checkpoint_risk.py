@@ -1,3 +1,7 @@
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -157,6 +161,21 @@ class EngineTests(unittest.TestCase):
         self.assertTrue((months.fund_net <= months.fund_gross).all())
         self.assertLessEqual(build.__globals__["last_diagnostics"]()["predicted_te_annual"],
                              TE_ANNUAL + 1e-7)
+
+
+class StrategyLoadingTests(unittest.TestCase):
+    def test_strategy_loads_from_a_runner_in_another_folder(self):
+        # A grader may keep its own copy of the engine elsewhere. Run that copy in an
+        # isolated interpreter (-I: no current folder or PYTHONPATH on the import path).
+        with tempfile.TemporaryDirectory() as grader:
+            shutil.copy(ROOT / "fp_engine.py", grader)
+            code = ("import sys; sys.path.insert(0, sys.argv[1]); import fp_engine; "
+                    "build = fp_engine.load_strategy(sys.argv[2]); "
+                    "print(callable(build), callable(build.__globals__['last_diagnostics']))")
+            result = subprocess.run([sys.executable, "-I", "-B", "-c", code, grader, str(ROOT / "strategy.py")],
+                                    cwd=grader, capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "True True")
 
 
 if __name__ == "__main__":
