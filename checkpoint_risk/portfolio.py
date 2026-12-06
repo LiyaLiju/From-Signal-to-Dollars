@@ -6,7 +6,7 @@ import pandas as pd
 from scipy import sparse
 
 from data.cost_model import Y_IMPACT, half_spread_bp
-from .risk import fit_risk, return_history
+from .risk import MIN_MONTHS, fit_risk, return_history
 
 
 AUM_M = 1_000.0
@@ -105,26 +105,104 @@ def _weights(args):
     return weights, excess_budget, repaired
 
 
-def build_weights(data, date, current_weights, forecast):
-    date = pd.Timestamp(date)
+def _at_date(table, date, column):
+    rows = table.loc[table.date.eq(date)]
+    return rows.set_index("company_id", verify_integrity=True)[column]
 
-    def at_date(name, column):
-        table = data[name]
-        return table.loc[table.date.eq(date)].set_index("company_id", verify_integrity=True)[column]
 
-    bench = at_date("benchmark", "weight").sort_index()
+def _benchmark(data, date):
+    bench = _at_date(data["benchmark"], date, "weight").sort_index()
     if (bench.empty or not np.isfinite(bench).all() or (bench < 0).any()
             or abs(bench.sum() - 1) > 1e-6):
         raise ValueError("Expected a fully invested current benchmark")
-    bench = bench / bench.sum()   # remove floating point residue from benchmark CSV
+    return bench / bench.sum()
+
+
+def _sectors(data, date, members):
+    sectors = data["sectors"]
+    sector = sectors.loc[sectors.ipo_date <= date].set_index("company_id")["sector"]
+    return sector.reindex(members).fillna("Unknown")
+
+
+def _size(table, date, column, members):
+    # Missing or nonpositive values take the month's median, as in the normal optimizer.
+    values = _at_date(table, date, column).reindex(members)
+    values = values.where(values.gt(0) & np.isfinite(values))
+    if values.isna().all():
+        raise ValueError(f"No usable {column} on {date.date()}")
+    return values.fillna(values.median()).to_numpy()
+
+
+def _verified_carry(data, date, bench, drift):
+    """Return a verified portfolio and its exposures, or use the current benchmark."""
+    benchmark = (bench, 0., 0.)
+    total = drift.sum()
+    if not np.isfinite(drift).all() or (drift < 0).any() or not np.isfinite(total) or total <= 0:
+        return benchmark
+    carry = drift / total
+    active = carry - bench
+    if active.abs().max() > NAME_LIMIT + NUMERIC_TOL:
+        return benchmark
+    try:
+        sector = _sectors(data, date, bench.index)
+        if (sector.eq("Unknown") & active.ne(0)).any():
+            return benchmark
+        sector_active = active.groupby(sector).sum().abs().max()
+        if sector_active > SECTOR_LIMIT + NUMERIC_TOL:
+            return benchmark
+        history = return_history(data["returns"], date).reindex(columns=bench.index)
+        if np.isinf(history.to_numpy(dtype=float)).any():
+            return benchmark
+        measurable = (history.count() >= MIN_MONTHS) & history.std().gt(1e-12)
+        if not measurable.any():
+            return benchmark
+        predicted_te = fit_risk(history, sector).tracking_error(active.to_numpy())
+    except Exception:
+        # If exposure cannot be verified, exactly matching the benchmark has zero active risk.
+        return benchmark
+    if not np.isfinite(predicted_te) or predicted_te > TE_ANNUAL + NUMERIC_TOL:
+        return benchmark
+    return carry, predicted_te, sector_active
+
+
+def fallback_weights(data, date, current_weights):
+    """Use verified drift or the benchmark, and account for the required trades."""
+    date = pd.Timestamp(date)
+    bench = _benchmark(data, date)
+    drift = current_weights.reindex(bench.index, fill_value=0.)
+    weights, predicted_te, sector_active = _verified_carry(data, date, bench, drift)
+    trade = (weights - drift).abs()
+    excess = 0.
+    if trade.ne(0).any():
+        try:
+            adv = _size(data["liquidity"], date, "adv_usd_m", bench.index)
+            excess = float(np.maximum(trade.to_numpy() - ADV_LIMIT * adv / AUM_M, 0.).sum())
+        except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
+            excess = np.nan
+    active = weights - bench
+    diagnostics = {
+        "fallback": True,
+        "predicted_te_annual": float(predicted_te),
+        "transfer_coefficient": np.nan,
+        "active_share": float(active.abs().sum() / 2),
+        "max_abs_active_weight": float(active.abs().max()),
+        "max_abs_sector_active": float(sector_active),
+        "forced_exit_weight": float(current_weights[~current_weights.index.isin(bench.index)].sum()),
+        "member_adv_excess_weight": excess,
+        "liquidity_repair": bool(excess > NUMERIC_TOL) if np.isfinite(excess) else np.nan,
+    }
+    return weights.rename("weight"), diagnostics
+
+
+def build_weights(data, date, current_weights, forecast):
+    date = pd.Timestamp(date)
+    bench = _benchmark(data, date)
     members = bench.index
     alpha = forecast["alpha"].reindex(members).to_numpy(dtype=float)
     if not np.isfinite(alpha).all():
         raise ValueError("Missing or nonfinite alpha for a benchmark member")
 
-    sectors = data["sectors"]
-    sector = sectors.loc[sectors.ipo_date <= date].set_index("company_id")["sector"]
-    sector = sector.reindex(members).fillna("Unknown")
+    sector = _sectors(data, date, members)
     industry, sector_names = pd.factorize(sector, sort=True)
     sectors_matrix = sparse.csc_matrix((np.ones(len(members)), (industry, np.arange(len(members)))),
                                        shape=(len(sector_names), len(members)))
@@ -134,16 +212,8 @@ def build_weights(data, date, current_weights, forecast):
     daily_vol = history.tail(12).std().where(history.tail(12).count() >= 6) / np.sqrt(21)
     vol_default = daily_vol.median() if daily_vol.notna().any() else 0.08 / np.sqrt(21)
     vol = daily_vol.reindex(members).fillna(vol_default).to_numpy()
-    def size(name, column):
-        # Missing or nonpositive values take the month's median, as the engine's cost charge does.
-        values = at_date(name, column).reindex(members)
-        values = values.where(values > 0)
-        if values.isna().all():
-            raise ValueError(f"No usable {column} on {date.date()}")
-        return values.fillna(values.median()).to_numpy()
-
-    cap = size("market_cap", "market_cap")
-    adv = size("liquidity", "adv_usd_m")
+    cap = _size(data["market_cap"], date, "market_cap", members)
+    adv = _size(data["liquidity"], date, "adv_usd_m", members)
     spread = half_spread_bp(cap, date.year) / 1e4
     linear_fee = (spread + 0.5 * Y_IMPACT * vol * np.sqrt(REFERENCE_ADV)) / COST_HORIZON
     quadratic_fee = Y_IMPACT * vol * AUM_M / (adv * np.sqrt(REFERENCE_ADV) * COST_HORIZON)
