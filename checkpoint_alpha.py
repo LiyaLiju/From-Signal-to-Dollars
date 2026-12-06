@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 
+from checkpoint_risk.risk import fit_risk, return_history
 from research_data.accounts import disclosure_snapshots
 
 
@@ -62,4 +63,15 @@ class CheckpointAlpha:
         volatility = stats["std"].where((stats["count"] >= 12) & stats["std"].gt(0))
         fallback = volatility.dropna().median() if volatility.notna().any() else 0.06
         volatility = volatility.fillna(fallback)
-        return raw.assign(score=score, volatility=volatility, alpha=ASSUMED_IC * volatility * score)
+
+        # Size each bet by stock-specific (non-market) volatility from the optimizer's own
+        # risk model, so market-sensitive stocks do not get larger bets. Rescale it to the
+        # month's average total volatility, keeping the overall alpha strength unchanged.
+        sectors = data["sectors"]
+        sector = (sectors.loc[sectors.ipo_date <= date].set_index("company_id")["sector"]
+                  .reindex(members).fillna("Unknown"))
+        risk = fit_risk(return_history(returns, date).reindex(columns=members), sector)
+        specific = pd.Series(np.sqrt(risk.specific), index=members)
+        specific = specific * volatility.mean() / specific.mean()
+        return raw.assign(score=score, volatility=volatility, specific_volatility=specific,
+                          alpha=ASSUMED_IC * specific * score)

@@ -36,7 +36,17 @@ class CheckpointAlphaTests(unittest.TestCase):
         self.assertAlmostEqual(current.score.std(ddof=0), 1.0)
         self.assertAlmostEqual(current.score.mean(), 0.0)
         self.assertTrue(np.isfinite(current.alpha).all())
-        np.testing.assert_allclose(current.alpha, ASSUMED_IC * current.volatility * current.score)
+        np.testing.assert_allclose(current.alpha, ASSUMED_IC * current.specific_volatility * current.score)
+        # Bets are sized by the optimizer's own specific risk, rescaled to the month's
+        # average total volatility.
+        from checkpoint_risk.risk import fit_risk, return_history
+        sector = early["sectors"].set_index("company_id")["sector"].reindex(current.index).fillna("Unknown")
+        risk = fit_risk(return_history(early["returns"], date).reindex(columns=current.index), sector)
+        specific = np.sqrt(risk.specific)
+        np.testing.assert_allclose(current.specific_volatility,
+                                   specific * current.volatility.mean() / specific.mean())
+        self.assertAlmostEqual(current.specific_volatility.mean(), current.volatility.mean())
+        self.assertTrue((current.specific_volatility < current.volatility * 10).all())
         for signal in SIGNALS:
             self.assertGreater(current[signal].notna().sum(), 100)
         signed = (-_standardize(current.asset_growth_yoy) + _standardize(current.cash_flow_yield)
