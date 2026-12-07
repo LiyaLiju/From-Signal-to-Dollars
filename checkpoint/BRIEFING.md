@@ -1,5 +1,7 @@
 # From Signal to Dollars | November 30 checkpoint
 
+*Historical record of the November 30 update. Its numbers come from the code at commit [2e6d19c](https://github.com/LiyaLiju/From-Signal-to-Dollars/tree/2e6d19c82616649d3555e4de7891c9aef82708e9). Final results are in [FINAL.md](FINAL.md) and the [README](../README.md).*
+
 **0:00–0:40 · What runs today.** We ran a simulated $1 billion long-only portfolio through 168 monthly rebalances. From January 2001 through December 2014 it beat the supplied benchmark by **4.27% per year after trading costs**. We selected the signals on these same years, so the result measures development performance. The 2015–2020 holdout remains reserved. [Official run summary](https://github.com/LiyaLiju/From-Signal-to-Dollars/blob/2e6d19c82616649d3555e4de7891c9aef82708e9/checkpoint/results/summary.json)
 
 **0:40–1:40 · Which ideas survived?** Our proposal asked whether prices adjust slowly to news. We registered 14 signals, ranked the benchmark’s companies each month and compared the next month’s return on the top and bottom fifths. Three signals cleared our prespecified t-statistic threshold of 3 after accounting for serial correlation.

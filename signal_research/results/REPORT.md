@@ -3,7 +3,7 @@
 The 14 registered candidates were evaluated across 168 monthly decisions and 84,000 eligible benchmark company-months. Next-month outcomes include 131 final delisting returns. Each score is oriented so that higher means preferred.
 
 **3 of 14 candidates passed the prespecified gross spread HAC t > 3 screen.**
-Passing candidates in descending order of spread t were `asset_growth_yoy` (4.90), `cash_flow_yield` (4.63), `forward_earnings_yield` (3.39).
+Passing candidates in descending order of spread t were `asset_growth_yoy` (4.88), `cash_flow_yield` (4.63), `forward_earnings_yield` (3.39).
 
 | Candidate | Scored / eligible | IC months | Mean IC | Spread months | Monthly top − bottom | 95% HAC interval | Spread t | Pass |
 |---|---:|---:|---:|---:|---:|---:|---:|:---:|
@@ -14,8 +14,8 @@ Passing candidates in descending order of spread t were `asset_growth_yoy` (4.90
 | `seasonal_earnings_change_to_cap` | 94.4% | 168 | 0.014 | 168 | 0.14% | -0.10% to 0.39% | 1.16 | No |
 | `book_to_market` | 97.7% | 168 | 0.016 | 168 | 0.41% | -0.14% to 0.96% | 1.46 | No |
 | `cash_flow_yield` | 89.6% | 168 | 0.035 | 168 | 0.72% | 0.42% to 1.03% | 4.63 | Yes |
-| `accruals_to_assets` | 77.5% | 168 | 0.016 | 168 | 0.35% | 0.06% to 0.65% | 2.33 | No |
-| `asset_growth_yoy` | 94.8% | 168 | 0.017 | 168 | 0.39% | 0.23% to 0.54% | 4.90 | Yes |
+| `accruals_to_assets` | 77.4% | 168 | 0.016 | 168 | 0.36% | 0.07% to 0.65% | 2.41 | No |
+| `asset_growth_yoy` | 94.7% | 168 | 0.017 | 168 | 0.38% | 0.23% to 0.54% | 4.88 | Yes |
 | `momentum_12_1` | 99.5% | 168 | 0.023 | 168 | 0.24% | -0.45% to 0.94% | 0.68 | No |
 | `reversal_1m` | 100.0% | 168 | 0.026 | 168 | 0.74% | 0.21% to 1.28% | 2.72 | No |
 | `volatility_12m` | 99.5% | 168 | 0.015 | 168 | 0.37% | -0.05% to 0.79% | 1.72 | No |
