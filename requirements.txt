@@ -1,6 +1,7 @@
 # Everything strategy.py needs, for the sealed test: pip install -r requirements.txt
 # Exact versions used for every reported number: checkpoint_risk/requirements.txt
-numpy>=1.26
-pandas>=2.2
+# pandas is capped below 3: all results were produced and tested with pandas 2.x.
+numpy>=1.26,<3
+pandas>=2.2,<3
 scipy>=1.11
 clarabel>=0.11
