@@ -42,6 +42,16 @@ python -m checkpoint.final_report summarize                 # writes final/summa
 - **The risk side held up.** Predicted tracking error averaged 4.75% against 4.72% realized, so the calibrated risk model stayed honest on unseen years, close to the ~5% mandate.
 - **Sharpe is misleading here.** Validation Sharpe (0.657) is higher than development's only because the benchmark returned 13.6% a year. Sharpe measures the whole fund, which is mostly market. The committee's question is the active return, which was negative.
 
+**Each signal in validation.** The registered protocol was run unchanged with `python -m signal_research.validation` (outputs in [signal_research/results/validation/](../signal_research/results/validation)). It re-scores 2001–2014 with today's pipeline and scores 2015–2020 once, using monthly Spearman IC, the top-minus-bottom quintile spread and six-lag HAC t-statistics.
+
+| Signal | 2001–14 IC (t) | 2001–14 spread / yr (t) | **2015–20 IC (t)** | **2015–20 spread / yr (t)** |
+|---|---:|---:|---:|---:|
+| Asset growth (low is better) | 0.017 (4.5) | +4.6% (4.9) | −0.007 (−0.9) | **−3.4% (−1.6)** |
+| Cash-flow yield | 0.035 (4.8) | +8.7% (4.6) | −0.008 (−0.7) | **−1.9% (−0.9)** |
+| Forward earnings yield | 0.039 (3.1) | +11.3% (3.4) | −0.010 (−0.7) | **−2.5% (−0.8)** |
+
+All three passed t > 3 in development. All three turned slightly negative in validation, and none of those negatives is statistically significant either. They faded together rather than one breaking: consistent with characteristics that "used to predict and stopped", or with development results inflated by selection.
+
 ## 2. The road from paper to dollars ($1bn)
 
 | Step | Development 2001–2014 | Validation 2015–2020 |
@@ -82,6 +92,8 @@ The sealed test starts a fresh strategy at the end of 2020, so the risk-model sc
 | Predicted / realized gross tracking error | 3.83% / 3.68% | 4.68% / 4.86% |
 | Net active return | +0.2% | −2.9% |
 
+That first year went well only because 2015 was calm for the raw risk model: realized/predicted was about 0.95. **The end of 2020 looks different.** Over 2018–2020 the raw model under-predicted by about 25%, and the continuous run's scale for the December 2020 decision is k = 1.26. A fresh start in 2021 begins at k = 1. Its first year should therefore run at roughly 1.25 × 5% ≈ 6% realized tracking error. Once 12 months of history exist, the correction brings it back to about 5%.
+
 - **The fresh start ran cleanly:** zero fallback months.
 - **Speed is well within the limit.** 72 months took 18 seconds, and a clean install with the newest pip versions reproduced the same results. The limit is 10 minutes for 60 months.
 
@@ -102,11 +114,12 @@ Weighting the clean validation estimate about equally with a development figure 
 - **90% range: −5% to +4% a year.** This combines about 1.4% uncertainty about the true edge with the noise of 60 months at about 5% tracking error (5% ÷ √5 ≈ 2.2% a year).
 - **Costs:** expected 0.4–0.6% a year.
 
-**Expected tracking error: about 4.8% a year, 90% range 4.0%–5.8%.**
+**Expected tracking error: about 5.3% a year over 2021–2025, 90% range 4.4%–6.4%.**
 
-- Realized risk tracked prediction in both periods (5.0% development, 4.7% validation).
-- A fresh start runs lower for its first year (3.7%).
-- Sixty months of data move a tracking-error estimate by about ±10%.
+- **First year, about 6%.** The sealed test starts fresh, so the correction is off for 2021. The raw model was under-predicting by about 25% at the end of 2020 (k = 1.26).
+- **Then about 5%.** After 12 months the correction switches on. Realized risk tracked prediction once corrected: 5.0% in development, 4.7% in validation.
+- **Over 60 months, about 5.3%.** One year near 6% and four near 5% give √((6² + 4 × 5²)/5) ≈ 5.2–5.3%.
+- **Range.** Sixty months of data move a tracking-error estimate by about ±10%, and a crisis in 2021 would push the first year higher.
 
 **Why we would still present this strategy:**
 

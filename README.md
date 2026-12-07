@@ -19,6 +19,7 @@ Run all commands from the repository root after `pip install -r requirements.txt
 | What | Command | Results |
 |---|---|---|
 | Signal research (14 registered signals, 2001–2014) | `python -m signal_research` | [REPORT.md](signal_research/results/REPORT.md), [trials.csv](signal_research/trials.csv) |
+| 2015–2020 validation of the 3 selected signals (IC, spread, t) | `python -m signal_research.validation` | [results/validation/](signal_research/results/validation), table in [FINAL.md](checkpoint/FINAL.md) |
 | Strategy variations tried (13) | logged, not rerun | [strategy_trials.csv](signal_research/strategy_trials.csv) |
 | $1bn development backtest, audited | `python -m checkpoint.backtest` | [checkpoint/README.md](checkpoint/README.md), [results/](checkpoint/results) |
 | Return attribution | `python -m checkpoint.attribution` | [ATTRIBUTION.md](checkpoint/ATTRIBUTION.md) |
