@@ -79,7 +79,16 @@ Install with `pip install -r requirements.txt`. The engine needs only numpy and 
 
 ## Contributions
 
-**Aryan Sinha:**
+<!-- Each member edits only their own section below. On GitHub: open README.md, click the pencil (Edit) icon,
+     replace "To be added." under your name with a short paragraph or bullet list, then click "Commit changes".
+     The edit appears on the repository's front page straight away. -->
+
+One section per member, written by that member.
+
+### Arjun Sikka
+_To be added._
+
+### Aryan Sinha
 - **Before the checkpoint:** wrote the group proposal and built the local data terminal. Built the point-in-time research pipeline and the registered test of the 14 proposal signals, which selected the three that passed t > 3. Built the checkpoint alpha model, the risk model and optimizer, and the audited $1bn backtest for the November 30 checkpoint.
 - **Final stage:**
   - found and fixed an accounting unit error (assets recorded 1000× too small);
@@ -87,10 +96,20 @@ Install with `pip install -r requirements.txt`. The engine needs only numpy and 
   - tested and adopted percentile ranks, specific-volatility sizing and the risk-model correction, including the seed that starts the sealed run corrected;
   - logged all 29 tries and ran the 2015–2020 validation for the strategy and for each signal;
   - built the return attribution, the road to dollars, the capacity study, the sealed-test forecast, the charts and this README.
-- **Pull requests:** opened and merged #10–#19.
+- **Pull requests:** opened #10–#20, all now on `main`.
 - **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
 
-Statements for the other members are in the group's contribution statement, submitted with the slides.
+### Benji Alwis
+_To be added._
+
+### Liya Liju
+_To be added._
+
+### Neel Mallik
+_To be added._
+
+### Noel Burra
+_To be added._
 
 ## Course data and engine
 
