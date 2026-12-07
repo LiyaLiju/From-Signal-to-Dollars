@@ -103,8 +103,23 @@ _To be added._
 _To be added._
 
 ### Liya Liju
-_To be added._
-
+- **Group lead:** led and coordinated the group throughout the project:
+  - scheduled meetings and set internal deadlines for each milestone;
+  - split up the work and assigned tasks to each member;
+  - kept the team on track for the proposal, the November 30 checkpoint and the final submission.
+- **Before the checkpoint:**
+  - set up the group repository with the course data, backtest engine and practice runner;
+  - reviewed and merged the portfolio construction and $1bn backtest pull requests (#4, #5);
+  - found and fixed a solver issue that inflated the reported holdings count from 78 to 192;
+  - pinned the package versions after finding that pandas 3 broke the research-data tests on a clean install.
+- **Final stage:**
+  - made the strategy robust for the sealed test: missing market caps and volumes are filled with the month's median, and if a month still fails, the strategy holds a safe portfolio instead of crashing the whole 60-month run;
+  - mapped the remaining work against the grading rubric and organized the final push, assigning slide sections and the presentation notes;
+  - did the final review of the slide deck, making sure every number on the slides is reported correctly and reproduced by the code;
+  - verified the final code from a clean install, the way the sealed test runs it: all 49 tests pass, and 60 months run in about 76 seconds;
+- **Pull requests and commits:** merged #4 and #5
+- **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
+  
 ### Neel Mallik
 _To be added._
 
