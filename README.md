@@ -129,7 +129,12 @@ One section per member, written by that member.
 - **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
   
 ### Neel Mallik
-_To be added._
+- **Data checks:** cross-verified the results reported on the slides against the code's outputs.
+  - Specifically: signal research, validation, backtest, attribution, capacity and forecast files. 
+- **Sources:** worked with Benji on collecting and citing the research sources for the appendix.
+- **Slides:** helped make sure the slides were readable and properly formatted prior to any data collection and display.
+- **Final review:** Did the final slide-by-slide pass, checking each value and label against the repository and flagging corrections before submission (looking most closely at visual representations, like graphs).
+- **Tools:** used AI tools, as the course rules allow, as a second check to make sure nothing slipped past me, and can explain every result on the slides.
 
 ### Noel Burra
 - **Before the checkpoint:** reviewed the portfolio construction and backtesting implementations, evaluated portfolio constraints, and integrated checkpoint code and documentation into `main`.
