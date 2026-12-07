@@ -157,6 +157,22 @@ def capacity(aum):
     return row
 
 
+def seed(path=None, last_month="2020-12-31"):
+    """Write the continuous run's last 36 monthly z values up to last_month as the calibration seed."""
+    from checkpoint_risk.calibration import SEED_FILE, WINDOW
+
+    full = pd.read_csv(OUT / "full_2001_2020_monthly.csv", parse_dates=["rebalance_date", "month"])
+    full = full.loc[full.month <= pd.Timestamp(last_month)]
+    z = full.active_gross / (full.raw_predicted_te_annual / np.sqrt(12))
+    tail = pd.Series(z.to_numpy(), index=full.month.dt.strftime("%Y-%m-%d")).dropna().tail(WINDOW)
+    record = {"source": "checkpoint/final/full_2001_2020_monthly.csv",
+              "definition": "realized gross active return / raw predicted monthly TE at the decision",
+              "ratios": {month: float(value) for month, value in tail.items()}}
+    Path(path or SEED_FILE).write_text(json.dumps(record, indent=2) + "\n")
+    return {"months": len(tail), "first": tail.index[0], "last": tail.index[-1],
+            "scale_if_used": float(np.clip(np.sqrt(np.mean(np.square(tail))), 0.5, 2.0))}
+
+
 def summarize():
     full = pd.read_csv(OUT / "full_2001_2020_monthly.csv", parse_dates=["rebalance_date", "month"])
     fresh = pd.read_csv(OUT / "fresh_start_2015_2020_monthly.csv", parse_dates=["rebalance_date", "month"])
@@ -194,10 +210,10 @@ def summarize():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("command", choices=["validate", "capacity", "summarize"])
+    parser.add_argument("command", choices=["validate", "capacity", "summarize", "seed"])
     parser.add_argument("--aum", type=float, default=1e9)
     args = parser.parse_args()
-    result = {"validate": validate, "summarize": summarize}.get(args.command)
+    result = {"validate": validate, "summarize": summarize, "seed": seed}.get(args.command)
     print(json.dumps(result() if result else capacity(args.aum), indent=2, default=str))
 
 

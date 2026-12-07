@@ -82,6 +82,26 @@ class CalibrationTests(unittest.TestCase):
         # Restarting from an earlier date forgets later decisions.
         self.assertEqual(calibration.scale(self.data, self.MONTHS[5]), 1.)
 
+    def test_seed_fills_unobserved_months_and_never_looks_ahead(self):
+        seed = {month: 2. for month in self.MONTHS[:20]}
+        # Fresh run at month 24: 20 seeded months (z = 2) are all in the past.
+        self.assertAlmostEqual(RiskCalibration(seed).scale(self.data, self.MONTHS[24]), 2.)
+        # At month 10 only 11 seeded months have happened: too few, so no scaling.
+        self.assertEqual(RiskCalibration(seed).scale(self.data, self.MONTHS[10]), 1.)
+        # The run's own observations (months 1-20 here) replace seeded values for those months.
+        covered = {month: 2. for month in self.MONTHS[1:21]}
+        own = self.scales(RiskCalibration(covered), self.MONTHS[:21])[-1]
+        self.assertAlmostEqual(own, self.scales(RiskCalibration({}), self.MONTHS[:21])[-1])
+
+    def test_shipped_seed_covers_the_36_months_before_the_sealed_test(self):
+        from checkpoint_risk.calibration import load_seed
+        seed = load_seed()
+        self.assertEqual(len(seed), 36)
+        self.assertEqual((min(seed), max(seed)), (pd.Timestamp("2018-01-31"), pd.Timestamp("2020-12-31")))
+        self.assertEqual(load_seed(ROOT / "no-such-file.json"), {})
+        # Development and validation decisions see none of it.
+        self.assertEqual(RiskCalibration().scale(self.data, pd.Timestamp("2017-12-31")), 1.)
+
     def test_scale_is_clipped(self):
         self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=1e-4)[-1], 2.)
         self.assertEqual(self.scales(RiskCalibration(), self.MONTHS[:14], raw_te=10.)[-1], .5)

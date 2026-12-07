@@ -92,7 +92,15 @@ The sealed test starts a fresh strategy at the end of 2020, so the risk-model sc
 | Predicted / realized gross tracking error | 3.83% / 3.68% | 4.68% / 4.86% |
 | Net active return | +0.2% | −2.9% |
 
-That first year went well only because 2015 was calm for the raw risk model: realized/predicted was about 0.95. **The end of 2020 looks different.** Over 2018–2020 the raw model under-predicted by about 25%, and the continuous run's scale for the December 2020 decision is k = 1.26. A fresh start in 2021 begins at k = 1. Its first year should therefore run at roughly 1.25 × 5% ≈ 6% realized tracking error. Once 12 months of history exist, the correction brings it back to about 5%.
+**Fix for the fresh start (trial S14, made after the validation run).** The sealed test starts a new strategy at the end of 2020, so the risk-model scale has none of its own history yet. The strategy now loads [calibration_seed.json](../checkpoint_risk/calibration_seed.json): the 36 monthly forecast misses for January 2018 to December 2020 from the continuous run, all known before the sealed period. Built with `python -m checkpoint.final_report seed`, it gives a starting scale of k = 1.26. The run's own months replace seeded ones as they arrive, and no month after a decision is ever used.
+
+| Check | Result |
+|---|---|
+| 2001–2020 run and 2015 fresh start, rerun | **identical to the last digit** (the seed is never in their past without their own data) |
+| Fresh start on 2017-12-31 with a seed for 2015–2017 (rehearsal) | first-year scale 1.18; predicted / realized TE 4.63% / 4.24%; whole run 4.67% |
+| Same start without the seed | first-year scale 1.00; predicted / realized TE 3.93% / 4.21%; whole run 4.79% |
+
+**A fresh start does not jump to about 6%.** It begins at benchmark weights, and the volume and cost limits take months to build positions. Its first year ran at 3.7% (2015 start) and 4.2% (2018 start) either way. The seed makes the first year's *prediction* honest without raising risk.
 
 - **The fresh start ran cleanly:** zero fallback months.
 - **Speed is well within the limit.** 72 months took 18 seconds, and a clean install with the newest pip versions reproduced the same results. The limit is 10 minutes for 60 months.
@@ -103,7 +111,7 @@ That first year went well only because 2015 was calm for the raw risk model: rea
 
 | Evidence | Annual net active return | How to treat it |
 |---|---:|---|
-| Development (in-sample) | +4.5% | 27 tries chosen on these years, so heavily discounted. The guest lecture saw more than ¾ of a paper return lost. |
+| Development (in-sample) | +4.5% | 27 tries chosen on these years (S14 came later and changes no backtest number), so heavily discounted. The guest lecture saw more than ¾ of a paper return lost. |
 | Validation (out of sample) | −2.3% (standard error about 1.9%) | The only clean out-of-sample estimate |
 | Paper spread in validation | −1.5% | The signals themselves stopped working |
 
@@ -114,12 +122,12 @@ Weighting the clean validation estimate about equally with a development figure 
 - **90% range: −5% to +4% a year.** This combines about 1.4% uncertainty about the true edge with the noise of 60 months at about 5% tracking error (5% ÷ √5 ≈ 2.2% a year).
 - **Costs:** expected 0.4–0.6% a year.
 
-**Expected tracking error: about 5.3% a year over 2021–2025, 90% range 4.4%–6.4%.**
+**Expected tracking error: about 4.8% a year over 2021–2025, 90% range 4.0%–5.8%.**
 
-- **First year, about 6%.** The sealed test starts fresh, so the correction is off for 2021. The raw model was under-predicting by about 25% at the end of 2020 (k = 1.26).
-- **Then about 5%.** After 12 months the correction switches on. Realized risk tracked prediction once corrected: 5.0% in development, 4.7% in validation.
-- **Over 60 months, about 5.3%.** One year near 6% and four near 5% give √((6² + 4 × 5²)/5) ≈ 5.2–5.3%.
-- **Range.** Sixty months of data move a tracking-error estimate by about ±10%, and a crisis in 2021 would push the first year higher.
+- Realized risk tracked prediction in both periods: 5.0% in development, 4.7% in validation.
+- The seeded scale starts the sealed run corrected (k = 1.26 from 2018–2020).
+- A fresh start builds positions from benchmark weights, so the first year usually runs a little lower (4–5%).
+- Sixty months of data move a tracking-error estimate by about ±10%, and a crisis year could push it higher.
 
 **Why we would still present this strategy:**
 
@@ -133,4 +141,4 @@ Weighting the clean validation estimate about equally with a development figure 
 - **The data is the course's simulated universe.**
 - **Capacity treats the development-period alpha as given,** and does not model price impact from holding large stakes.
 - **The forecast ranges are judgment built on the numbers above,** not a fitted model.
-- **The full log of what we tried** is in [trials.csv](../signal_research/trials.csv) (14 signals) and [strategy_trials.csv](../signal_research/strategy_trials.csv) (13 strategy variations): **27 tries in total**.
+- **The full log of what we tried** is in [trials.csv](../signal_research/trials.csv) (14 signals) and [strategy_trials.csv](../signal_research/strategy_trials.csv) (14 strategy variations): **28 tries in total**.
