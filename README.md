@@ -10,7 +10,21 @@ This folder contains everything your group needs for the final project, "From Si
 | `example_strategy.py` | a deliberately simple strategy that shows the required interface |
 | `terminal/` | local Bloomberg-style data explorer for all ten datasets |
 
-Install: `pip install numpy pandas` (the engine needs nothing else; your own code may use any library, but the sealed test must be able to install it with pip).
+Install: `pip install -r requirements.txt`. The engine needs only numpy and pandas, but **our `strategy.py` also needs scipy and the Clarabel conic solver**, so the sealed test must install all four. `checkpoint_risk/requirements.txt` pins the exact versions behind every reported number (Python 3.14.5, NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3, Clarabel 0.11.1).
+
+## Group 1: reproducing our numbers
+
+Run all commands from the repository root after `pip install -r requirements.txt`.
+
+| What | Command | Results |
+|---|---|---|
+| Signal research (14 registered signals, 2001–2014) | `python -m signal_research` | [REPORT.md](signal_research/results/REPORT.md), [trials.csv](signal_research/trials.csv) |
+| Strategy variations tried (13) | logged, not rerun | [strategy_trials.csv](signal_research/strategy_trials.csv) |
+| $1bn development backtest, audited | `python -m checkpoint.backtest` | [checkpoint/README.md](checkpoint/README.md), [results/](checkpoint/results) |
+| Return attribution | `python -m checkpoint.attribution` | [ATTRIBUTION.md](checkpoint/ATTRIBUTION.md) |
+| 2015–2020 validation, road to dollars, capacity, sealed-test forecast | `python -m checkpoint.final_report validate`, then `capacity --aum …`, then `summarize` | [FINAL.md](checkpoint/FINAL.md), [final/](checkpoint/final) |
+| Same run as the sealed test | `python run_practice.py --strategy strategy.py` | `practice_results.csv` |
+| Tests | `python -m unittest discover -s tests` | |
 
 ## Research data pipeline
 

@@ -9,6 +9,7 @@ import pandas as pd
 
 import fp_engine
 from checkpoint.audit import reconcile
+from checkpoint_risk.portfolio import TE_ANNUAL
 from checkpoint.source import AUM, DECISIONS, HOLDINGS, ROOT, load_inputs
 
 
@@ -123,6 +124,12 @@ class SavedResultTests(unittest.TestCase):
                 else:
                     self.assertAlmostEqual(value, report[key])
         self.assertAlmostEqual(report["net_active_usd_pa"], AUM * monthly.active_net.mean() * 12, places=5)
+        excess = (totals.gross.to_numpy() - monthly.cost.to_numpy() - monthly.rf.to_numpy())
+        self.assertAlmostEqual(report["sharpe_ratio_net"], np.sqrt(12) * excess.mean() / excess.std(ddof=1))
+        self.assertEqual(report["predicted_te_ceiling_annual"], TE_ANNUAL)
+        forecasts = monthly.predicted_te_annual
+        self.assertTrue(forecasts.between(0, TE_ANNUAL + 1e-7).all())
+        self.assertAlmostEqual(report["max_predicted_te_annual"], forecasts.max())
 
 
 if __name__ == "__main__":
