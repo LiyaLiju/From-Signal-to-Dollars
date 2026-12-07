@@ -1,34 +1,23 @@
-# CS 4973 Final Project: Data and Tools
+# News Travels Slowly: From Signal to Dollars
 
-This folder contains everything your group needs for the final project, "From Signal to Dollars".
+**CS 4973 Quantitative Finance, Fall 2026, Group 1:** Arjun Sikka, Aryan Sinha, Benji Alwis, Liya Liju, Neel Mallik, Noel Burra
 
-| Item | What it is |
-| --- | --- |
-| `data/` | the dataset: ten CSV files plus `cost_model.py` |
-| `fp_engine.py` | the backtest engine used by both the practice runner and the sealed test |
-| `run_practice.py` | runs your `strategy.py` through the released years, exactly as the sealed test will |
-| `example_strategy.py` | a deliberately simple strategy that shows the required interface |
-| `terminal/` | local Bloomberg-style data explorer for all ten datasets |
+A long-only US equity strategy for a $1bn fund, measured against the course benchmark at about 5% tracking error and rebalanced monthly with point-in-time data.
+- **Signals:** three, which passed a registered t > 3 test on 2001–2014: low asset growth, high cash-flow yield and high forward earnings yield.
+- **Portfolio:** built by an optimizer with a risk model and trading costs.
 
-Install: `pip install -r requirements.txt`. The engine needs only numpy and pandas, but **our `strategy.py` also needs scipy and the Clarabel conic solver**, so the sealed test must install all four. `checkpoint_risk/requirements.txt` pins the exact versions behind every reported number (Python 3.14.5, NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3, Clarabel 0.11.1).
+**The honest result:**
+- The strategy beat the benchmark by **4.4% a year after costs** on the years it was built on (2001–2014).
+- It **trailed by 1.9% a year** on the held-back years (2015–2020).
+- Its risk control held in both periods.
 
-## Group 1 results at a glance
+## Results ($1bn fund, after trading costs)
 
-**The strategy:**
-- **Signals:** low asset growth, high cash-flow yield and high forward earnings yield, each converted to percentile ranks and averaged.
-- **Expected returns:** `alpha = 0.03 × stock-specific volatility × score`.
-- **Risk model:** a 5-factor statistical model on 36 months, scaled by its own recent forecast misses.
-- **Portfolio:** the Clarabel optimizer maximizes alpha minus trading costs under:
-  - a **4.5% predicted tracking-error ceiling**;
-  - ±2% per stock and ±5% per sector against the benchmark;
-  - trades of at most 20% of daily volume;
-  - long-only, fully invested, on a $1bn fund.
-
-| $1bn fund, after costs | Development 2001–2014 | Validation 2015–2020 |
+| | Development 2001–2014 | Validation 2015–2020 |
 |---|---:|---:|
 | Active return vs benchmark (t-stat) | **+4.36%** (3.45) | **−1.92%** (−1.00) |
 | Dollars a year | +$43.6m | −$19.2m |
-| Active return before costs / trading costs | 4.90% / 0.54% | −1.53% / 0.39% |
+| Before costs / trading costs | 4.90% / 0.54% | −1.53% / 0.39% |
 | Predicted / realized tracking error | 4.43% / 4.73% | 4.45% / 4.68% |
 | Information ratio | 0.92 | −0.41 |
 | Turnover / active share | 97% / 75% | 91% / 82% |
@@ -36,67 +25,84 @@ Install: `pip install -r requirements.txt`. The engine needs only numpy and pand
 | Fund / benchmark return per year | 11.4% / 7.1% | 11.7% / 13.6% |
 | Net portfolio Sharpe | 0.617 | 0.689 |
 
-**In one paragraph:**
-- Three of the 14 registered signals passed t > 3 on 2001–2014.
-- The optimized long-only fund beat the benchmark by 4.4% a year after costs, about 70% of it from stock selection beyond sector, size, value, momentum and beta tilts.
-- On 2015–2020, which we held back, all three signals faded, and the fund trailed the benchmark by 1.9% a year.
-- The risk model stayed accurate (4.45% predicted, 4.68% realized), within the ~5% mandate.
-- Capacity is about $5bn, limited by ownership rather than trading costs.
-- We tried 29 things in total ([trials.csv](signal_research/trials.csv), [strategy_trials.csv](signal_research/strategy_trials.csv)).
-- **Our sealed-test forecast for 2021–2025:** about −0.5% a year after costs (90% range −4.5% to +3.5%) at about 4.5% tracking error (3.7%–5.4%).
+<table>
+<tr><td><img src="checkpoint/final/charts/cumulative_active.png" alt="Cumulative net active return"></td><td><img src="checkpoint/final/charts/road_to_dollars.png" alt="Road from paper return to dollars"></td></tr>
+<tr><td><img src="checkpoint/final/charts/signal_validation.png" alt="Signals in research vs validation"></td><td><img src="checkpoint/final/charts/tracking_error.png" alt="Predicted vs realized tracking error"></td></tr>
+<tr><td><img src="checkpoint/final/charts/attribution.png" alt="Return attribution"></td><td><img src="checkpoint/final/charts/capacity.png" alt="Capacity"></td></tr>
+</table>
 
-Full details: [checkpoint/FINAL.md](checkpoint/FINAL.md).
+## The six stages
 
-![Cumulative net active return](checkpoint/final/charts/cumulative_active.png)
-![Road to dollars](checkpoint/final/charts/road_to_dollars.png)
-![Signals: research vs validation](checkpoint/final/charts/signal_validation.png)
-![Predicted vs realized tracking error](checkpoint/final/charts/tracking_error.png)
-![Attribution](checkpoint/final/charts/attribution.png)
-![Capacity](checkpoint/final/charts/capacity.png)
+| Stage | What we did | Key number |
+|---|---|---|
+| 1. Research | 14 registered signals plus 15 strategy variations, all logged (29 tries) | 3 signals passed t > 3; all 3 faded in 2015–2020 |
+| 2. Alpha | Percentile ranks, equal weights, `α = 0.03 × specific volatility × score` | Transfer coefficient 0.52 |
+| 3. Risk | 5-factor statistical model on 36 months, scaled by its recent forecast misses | Predicted 4.4% vs realized 4.7% |
+| 4. Portfolio | Clarabel optimizer: 4.5% predicted-TE ceiling, ±2% per stock, ±5% per sector, trades ≤ 20% of daily volume | Active share 75% |
+| 5. Backtest | Monthly, point-in-time, delistings kept, supplied cost model, independently audited | +4.36% a year after costs (2001–14) |
+| 6. Attribution & dollars | Factor attribution, road from paper to dollars, capacity | 3.5% a year was selection beyond factors; capacity about $5bn |
 
-## Group 1: reproducing our numbers
+**Sealed-test forecast, 2021–2025:**
+- **Active return after costs:** about **−0.5% a year**, 90% range −4.5% to +3.5%.
+- **Tracking error:** about **4.5%**, 90% range 3.7%–5.4%.
 
-Run all commands from the repository root after `pip install -r requirements.txt`.
+The reasoning is in [checkpoint/FINAL.md](checkpoint/FINAL.md).
+
+## Reproduce every number
+
+Install with `pip install -r requirements.txt`. The engine needs only numpy and pandas, but **`strategy.py` also needs scipy and the Clarabel solver**. [checkpoint_risk/requirements.txt](checkpoint_risk/requirements.txt) pins the exact versions behind every reported number. Run everything from the repository root.
 
 | What | Command | Results |
 |---|---|---|
-| Signal research (14 registered signals, 2001–2014) | `python -m signal_research` | [REPORT.md](signal_research/results/REPORT.md), [trials.csv](signal_research/trials.csv) |
-| 2015–2020 validation of the 3 selected signals (IC, spread, t) | `python -m signal_research.validation` | [results/validation/](signal_research/results/validation), table in [FINAL.md](checkpoint/FINAL.md) |
-| Strategy variations tried (15) | logged, not rerun | [strategy_trials.csv](signal_research/strategy_trials.csv) |
+| Signal research (14 signals, 2001–2014) | `python -m signal_research` | [REPORT.md](signal_research/results/REPORT.md), [trials.csv](signal_research/trials.csv) |
+| Each selected signal, 2015–2020 | `python -m signal_research.validation` | [results/validation/](signal_research/results/validation) |
+| Strategy variations tried (15) | logged | [strategy_trials.csv](signal_research/strategy_trials.csv) |
 | $1bn development backtest, audited | `python -m checkpoint.backtest` | [checkpoint/README.md](checkpoint/README.md), [results/](checkpoint/results) |
 | Return attribution | `python -m checkpoint.attribution` | [ATTRIBUTION.md](checkpoint/ATTRIBUTION.md) |
-| 2015–2020 validation, road to dollars, capacity, sealed-test forecast | `python -m checkpoint.final_report validate`, then `capacity --aum …`, `seed` and `summarize` (full list in FINAL.md) | [FINAL.md](checkpoint/FINAL.md), [final/](checkpoint/final) |
+| Validation, road to dollars, capacity, forecast | `python -m checkpoint.final_report validate`, `capacity --aum …`, `seed`, `summarize` | [FINAL.md](checkpoint/FINAL.md), [final/](checkpoint/final) |
 | Charts | `pip install matplotlib`, then `python -m checkpoint.charts` | [final/charts/](checkpoint/final/charts) |
 | Same run as the sealed test | `python run_practice.py --strategy strategy.py` | `practice_results.csv` |
-| Tests | `python -m unittest discover -s tests` | |
+| Tests (49) | `python -m unittest discover -s tests` | |
 
-## Research data pipeline
+## Repository map
 
-Run `python3 -m research_data` from the repository root to export the point-in-time development panel. The [feature guide](research_data/README.md) covers the Python API, timing, units, quality flags and validation command.
+| Path | Contents |
+|---|---|
+| [strategy.py](strategy.py) | The submitted `build_portfolio` |
+| [checkpoint_alpha.py](checkpoint_alpha.py) | Signals → scores → expected active returns |
+| [checkpoint_risk/](checkpoint_risk) | Risk model, its calibration and the optimizer ([METHODS.md](checkpoint_risk/METHODS.md)) |
+| [checkpoint/](checkpoint) | Audited backtest, attribution, final report and charts |
+| [signal_research/](signal_research) | Registered signal tests, trial logs and validation |
+| [research_data/](research_data) | Point-in-time feature pipeline (`python -m research_data`) |
+| [terminal/](terminal) | Local data terminal for exploring the dataset ([guide](terminal/README.md)) |
+| [tests/](tests) | Unit, timing and end-to-end tests |
 
-## Local data terminal
+## Contributions
 
-The read-only terminal provides company charts, comparisons, all source records with CSV export, and data-quality views. It reads this repository's existing `data/` directory automatically.
+**Aryan Sinha:**
+- **Before the checkpoint:** wrote the group proposal and built the local data terminal. Built the point-in-time research pipeline and the registered test of the 14 proposal signals, which selected the three that passed t > 3. Built the checkpoint alpha model, the risk model and optimizer, and the audited $1bn backtest for the November 30 checkpoint.
+- **Final stage:**
+  - found and fixed an accounting unit error (assets recorded 1000× too small);
+  - made `strategy.py` load from any folder for the sealed test;
+  - tested and adopted percentile ranks, specific-volatility sizing and the risk-model correction, including the seed that starts the sealed run corrected;
+  - logged all 29 tries and ran the 2015–2020 validation for the strategy and for each signal;
+  - built the return attribution, the road to dollars, the capacity study, the sealed-test forecast, the charts and this README.
+- **Pull requests:** opened and merged #10–#19.
+- **Tools:** used AI coding assistance (Claude Code), as the course rules allow, and can explain every result here.
 
-Requires Node.js 20.19+ (or 22.12+) and Python 3.10+. From the repository root:
+Statements for the other members are in the group's contribution statement, submitted with the slides.
 
-```bash
-cd terminal
-npm ci
-npm start
-```
+## Course data and engine
 
-Open **http://127.0.0.1:8765**. For frontend development, use `npm run dev` and open `http://127.0.0.1:5173` instead. Stop the running server before switching modes.
+The sections below are the course pack's documentation of the dataset, engine and rules.
 
-F1–F5 switch views. The command bar accepts those same commands and company commands such as `C0812 FA`. See [terminal/README.md](terminal/README.md) for the full guide and test commands.
-
-## The data is simulated
+### The data is simulated
 
 The companies, prices and accounts are generated by a model built to behave like the US large-cap market from 1998 to 2025: crises, sector booms and busts, index changes, takeovers, bankruptcies, earnings seasons and analyst forecasts. Annual market returns roughly follow history, but individual months and sector paths are synthetic, and no company corresponds to a real one. Some characteristics in the data genuinely predict returns, some used to and stopped, and most never did.
 
 You receive January 1998 to December 2020. The years 2021 to 2025 are sealed. Data starts in 1998 so that a risk model or a signal needing several years of history can be estimated before a backtest that starts in 2001.
 
-## Files
+### Files
 
 All money amounts are in **$ millions** unless stated. All dates are month-ends except `report_date` and `fiscal_period_end`.
 
@@ -113,7 +119,7 @@ All money amounts are in **$ millions** unless stated. All dates are month-ends 
 | `liquidity.csv` | company, month | `adv_usd_m` average daily dollar trading volume |
 | `risk_free.csv` | month | `rf` risk-free return over the month (a monthly rate, not annual) |
 
-## Conventions that matter
+### Conventions that matter
 
 **Timing.** The return in row (company, month t) is earned over month t, from the end of month t-1 to the end of month t. Market caps and benchmark weights are at the end of month t. So weights decided at the end of month t earn the returns of month t+1, which is how the engine runs your strategy.
 
@@ -133,7 +139,7 @@ All money amounts are in **$ millions** unless stated. All dates are month-ends 
 
 **Data errors.** As in real vendor data, a small number of fundamentals values are missing or wrong (for example a value recorded in the wrong units, or with the wrong sign). Returns, market caps and benchmark data are clean.
 
-## Trading costs
+### Trading costs
 
 `data/cost_model.py` gives the one-way cost of a trade in basis points:
 
@@ -145,7 +151,7 @@ cost_in_dollars = abs(trade_usd) * bp / 1e4
 
 `trade_usd` is in dollars; `adv_usd_m` and `mcap_usd_m` are in $ millions, as in the files; `daily_vol` is a decimal. The cost is half the bid-ask spread (smaller for larger companies, wider in the early 2000s) plus market impact that grows with the square root of the trade's size relative to daily volume. The engine estimates `daily_vol` as the standard deviation of the trailing 12 monthly returns divided by the square root of 21 (`fp_engine.daily_vol_panel`); use the same estimate if you build costs into your optimiser.
 
-## Your strategy file
+### Your strategy file
 
 Your submission must include `strategy.py` with:
 
@@ -163,7 +169,7 @@ def build_portfolio(data, date, current_weights):
 Rules the engine enforces: weights non-negative, adding up to 1 (within 1e-6), benchmark members at `date` only. If your strategy reads its own files (saved parameters, a fitted model), open them with paths relative to `strategy.py`:
 `os.path.join(os.path.dirname(os.path.abspath(__file__)), "params.json")`. Sixty months must run in under 10 minutes.
 
-## Running a backtest
+### Running a backtest
 
 ```
 python run_practice.py --strategy path/to/strategy.py
