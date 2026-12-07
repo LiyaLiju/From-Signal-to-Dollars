@@ -124,7 +124,14 @@ _To be added._
 _To be added._
 
 ### Noel Burra
-_To be added._
+- **Before the checkpoint:** reviewed the portfolio construction and backtesting implementations, evaluated portfolio constraints, and integrated checkpoint code and documentation into `main`.
+- **Final stage:**
+  - conducted sensitivity analysis of the portfolio optimizer by implementing and backtesting alternative tracking error ceilings of 4% and 4.5% against the original 5% configuration;
+  - evaluated the impact of alternative risk budgets on realized tracking error, active returns, diversification, trading costs and information ratios to inform the final risk calibration decision;
+  - developed an alternative factor attribution prototype and reviewed the final attribution methodology and results;
+  - analyzed backtest and validation performance and updated the performance, annual active return and attribution slides.
+- **Pull requests:** reviewed #4, #5 and #7, consolidated checkpoint changes into `main`, and maintained the `risk-calibration` branch for optimizer testing.
+- **Tools:** used AI coding tools, as the course rules allow, to assist with implementation, testing and quantitative analysis.
 
 ## Course data and engine
 
