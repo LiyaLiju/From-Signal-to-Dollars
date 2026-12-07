@@ -65,5 +65,23 @@ class CheckpointAlphaTests(unittest.TestCase):
         self.assertEqual(model.forecast(early, date).at[name, "alpha"], 0.)
 
 
+class BadAccountsTests(unittest.TestCase):
+    def test_restated_and_misdated_reports_do_not_stop_the_forecast(self):
+        from fp_engine import cut_data
+        date = pd.Timestamp("2001-12-31")
+        data, _ = load_development(Path(__file__).resolve().parents[1] / "data")
+        clean = cut_data(data, date)
+        expected = CheckpointAlpha().forecast(clean, date)
+        accounts = clean["fundamentals"]
+        member = expected.index[0]
+        latest = accounts.loc[accounts.company_id.eq(member)].sort_values("report_date").iloc[[-1]]
+        restated = latest.assign(report_date=latest.report_date + pd.Timedelta(days=1))
+        misdated = latest.assign(fiscal_period_end=date + pd.offsets.MonthEnd(3),
+                                 report_date=date - pd.Timedelta(days=1))
+        broken = dict(clean, fundamentals=pd.concat([accounts, restated, misdated], ignore_index=True))
+        self.assertTrue((restated.report_date <= date).all() and (misdated.report_date <= date).all())
+        pd.testing.assert_frame_equal(CheckpointAlpha().forecast(broken, date), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -145,7 +145,7 @@ The sealed test starts a fresh strategy at the end of 2020. A fresh start on 201
 - **A fresh start does not jump above 5%.** It begins at benchmark weights, and the volume and cost limits take months to build positions. Its first year ran at 3.7% (2015 start) and 3.9–4.2% (2018 start).
 - **The seed only changes the first year's prediction.** With it, the first-year forecast sits slightly above what happens rather than below it.
 - **Zero fallback months** in every run.
-- **Speed:** 72 months took 20 seconds, so 60 months take about 17 seconds against a 10-minute limit. A clean install with the newest pip versions reproduced the same results.
+- **Speed:** a clean install ran 60 months in 12–15 seconds on its own, and in up to 90 seconds with 14 jobs sharing the machine. The limit is 10 minutes. A clean install with the newest pip versions reproduced the same results.
 
 ## 6. Sealed-test forecast, 2021–2025 (draft for the team to agree)
 

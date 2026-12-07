@@ -291,6 +291,16 @@ class EngineTests(unittest.TestCase):
 
 
 class StrategyLoadingTests(unittest.TestCase):
+    def test_strategy_loads_when_another_module_named_data_exists(self):
+        # A grader or another strategy may already have imported its own "data" module.
+        code = ("import sys, types; sys.modules['data'] = types.ModuleType('data'); "
+                "sys.path.insert(0, sys.argv[1]); import fp_engine; "
+                "build = fp_engine.load_strategy(sys.argv[2]); print(callable(build))")
+        result = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(ROOT), str(ROOT / "strategy.py")],
+                                capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "True")
+
     def test_strategy_loads_from_a_runner_in_another_folder(self):
         # A grader may keep its own copy of the engine elsewhere. Run that copy in an
         # isolated interpreter (-I: no current folder or PYTHONPATH on the import path).

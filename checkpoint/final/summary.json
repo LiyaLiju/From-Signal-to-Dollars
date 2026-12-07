@@ -154,8 +154,9 @@
     "net_active_usd_pa": 3061200250.417555
   },
   "capacity_peak_within_5pct_ownership": {
-    "aum_usd": 10000000000.0,
-    "net_active_usd_pa": 347513483.4621933
+    "rule": "largest dollars with no month owning more than 5% of any company",
+    "aum_usd": 5000000000.0,
+    "net_active_usd_pa": 179265055.8540667
   },
   "road_to_dollars": [
     {

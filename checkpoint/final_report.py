@@ -190,11 +190,12 @@ def summarize():
         table.to_csv(OUT / "capacity.csv", index=False, float_format="%.10g")
         best = table.loc[table.net_active_usd_pa.idxmax()]
         result["capacity_peak"] = {"aum_usd": float(best.aum_usd), "net_active_usd_pa": float(best.net_active_usd_pa)}
-        # A fund that must not own more than 5% of any company in a typical month.
-        within = table.loc[table.median_monthly_max_ownership <= 0.05]
+        # The largest dollars from a fund that never owns more than 5% of any company.
+        within = table.loc[table.months_owning_over_5pct_of_a_company.eq(0)]
         if len(within):
             best = within.loc[within.net_active_usd_pa.idxmax()]
             result["capacity_peak_within_5pct_ownership"] = {
+                "rule": "largest dollars with no month owning more than 5% of any company",
                 "aum_usd": float(best.aum_usd), "net_active_usd_pa": float(best.net_active_usd_pa)}
     road = []
     for label in ("development_2001_2014", "validation_2015_2020"):

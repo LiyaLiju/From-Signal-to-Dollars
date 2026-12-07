@@ -40,6 +40,14 @@ class CheckpointAlpha:
             estimates["n_analysts"].gt(0)) / caps
         accounts = data["fundamentals"]
         known = accounts.loc[accounts.report_date.le(date) & accounts.company_id.isin(members)]
+        # The accounting pipeline rejects a quarter published twice (a restatement) and a report
+        # dated before its quarter ends. Keep the latest published version of each quarter and
+        # drop impossible dates, so one bad row cannot stop every later forecast.
+        known = known.loc[~(known.report_date < known.fiscal_period_end)]
+        known = (known.assign(_quarter=known.fiscal_period_end.dt.to_period("M"))
+                 .sort_values(["company_id", "report_date", "fiscal_period_end"], kind="stable")
+                 .drop_duplicates(["company_id", "_quarter"], keep="last")
+                 .drop(columns="_quarter"))
         if not known.empty:
             current = disclosure_snapshots(known, latest_only=True).set_index("company_id")
             raw["asset_growth_yoy"] = current["total_assets_usable"] / current["assets_year_ago"] - 1
