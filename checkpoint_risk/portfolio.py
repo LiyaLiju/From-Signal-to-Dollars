@@ -10,7 +10,7 @@ from .risk import MIN_MONTHS, fit_risk, return_history
 
 
 AUM_M = 1_000.0
-TE_ANNUAL = 0.05
+TE_ANNUAL = 0.045
 NAME_LIMIT = 0.02
 SECTOR_LIMIT = 0.05
 ADV_LIMIT = 0.20
