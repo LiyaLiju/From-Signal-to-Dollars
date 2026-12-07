@@ -1,6 +1,6 @@
 # Where the active return came from
 
-This attribution answers the question left open in the November 30 briefing: did the strategy's 2001–2014 outperformance come from tilts toward market, size, value, momentum and sectors, or from something beyond them? The method was fixed before the first run and is documented in [attribution.py](attribution.py). Run it with `python -m checkpoint.attribution`. By default it reads the saved backtest in [results/](results) and writes [results/attribution/](results/attribution). The saved output is for the final strategy, the "Latest, 5%" column below. The 2015–2020 validation is reported in [FINAL.md](FINAL.md).
+This attribution answers the question left open in the November 30 briefing: did the strategy's 2001–2014 outperformance come from tilts toward market, size, value, momentum and sectors, or from something beyond them? The method was fixed before the first run and is documented in [attribution.py](attribution.py). Run it with `python -m checkpoint.attribution`. By default it reads the saved backtest in [results/](results) and writes [results/attribution/](results/attribution). The saved output is for the final strategy, the "Latest, 4.5%" column below. The 2015–2020 validation is reported in [FINAL.md](FINAL.md).
 
 ## Method in brief
 

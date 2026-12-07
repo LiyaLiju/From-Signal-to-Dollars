@@ -1,26 +1,27 @@
 # Replay the $1 billion development backtest
 
-The saved results are the **final strategy** with a 5% predicted tracking-error ceiling. Since the November 30 checkpoint it has changed in four ways, each logged in [strategy_trials.csv](../signal_research/strategy_trials.csv):
+The saved results are the **final strategy** with a 4.5% predicted tracking-error ceiling. Since the November 30 checkpoint it has changed in five ways, each logged in [strategy_trials.csv](../signal_research/strategy_trials.csv):
 
 - an accounting screen for values recorded 1000× too small;
 - percentile-ranked signals;
 - bets sized by stock-specific volatility;
-- a risk model scaled by its recent forecast misses.
+- a risk model scaled by its recent forecast misses;
+- a seed so that scale is already set when the sealed test starts a fresh run. It changes no number below.
 
 The 2015–2020 validation, capacity and road to dollars are in [FINAL.md](FINAL.md).
 
-| Development, Jan 2001 – Dec 2014, $1bn | Nov 30 checkpoint | Final strategy |
+| Development, Jan 2001 – Dec 2014, $1bn | Nov 30 checkpoint (5% ceiling) | Final strategy (4.5% ceiling) |
 |---|---:|---:|
-| Active return before costs | 4.96% | 5.09% |
-| Trading costs | 0.69% | 0.57% |
-| Active return after costs | 4.27% | 4.52% |
-| Average predicted tracking error | 4.46% | 4.77% |
-| Gross realized tracking error | 5.56% | 5.01% |
-| Net information ratio | 0.77 | 0.91 |
-| Net portfolio Sharpe | 0.586 | 0.624 |
-| One-way turnover / active share | 93.6% / 86.5% | 97.8% / 77.6% |
-| Mean transfer coefficient | 0.48 | 0.50 |
-| Worst active drawdown | −18.2% | −17.0% |
+| Active return before costs | 4.96% | 4.90% |
+| Trading costs | 0.69% | 0.54% |
+| Active return after costs | 4.27% | 4.36% |
+| Average predicted tracking error | 4.46% | 4.43% |
+| Gross realized tracking error | 5.56% | 4.73% |
+| Net information ratio | 0.77 | 0.92 |
+| Net portfolio Sharpe | 0.586 | 0.617 |
+| One-way turnover / active share | 93.6% / 86.5% | 97.2% / 74.8% |
+| Mean transfer coefficient | 0.48 | 0.52 |
+| Worst active drawdown | −18.2% | −14.0% |
 
 Both runs have zero fallback rebalances. Net portfolio Sharpe is √12 × the mean of monthly net fund return less the risk-free rate, divided by its sample standard deviation.
 
