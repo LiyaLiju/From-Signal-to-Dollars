@@ -69,6 +69,7 @@ Install with `pip install -r requirements.txt`. The engine needs only numpy and 
 | Path | Contents |
 |---|---|
 | [strategy.py](strategy.py) | The submitted `build_portfolio` |
+| [BACKGROUND.md](BACKGROUND.md) | Key concepts, related papers and data sources |
 | [checkpoint_alpha.py](checkpoint_alpha.py) | Signals → scores → expected active returns |
 | [checkpoint_risk/](checkpoint_risk) | Risk model, its calibration and the optimizer ([METHODS.md](checkpoint_risk/METHODS.md)) |
 | [checkpoint/](checkpoint) | Audited backtest, attribution, final report and charts |
@@ -139,6 +140,33 @@ _To be added._
   - analyzed backtest and validation performance and updated the performance, annual active return and attribution slides.
 - **Pull requests:** reviewed #4, #5 and #7, consolidated checkpoint changes into `main`, and maintained the `risk-calibration` branch for optimizer testing.
 - **Tools:** used AI coding tools, as the course rules allow, to assist with implementation, testing and quantitative analysis.
+
+## References
+
+Harvard style, in alphabetical order. These papers give background for our signals and methods and were compiled after the research was finished. [BACKGROUND.md](BACKGROUND.md) cites each one next to the idea it relates to.
+
+- Ang, A., Hodrick, R.J., Xing, Y. and Zhang, X. (2006) ‘The cross-section of volatility and expected returns’, *The Journal of Finance*, 61(1), pp. 259–299. Available at: <https://doi.org/10.1111/j.1540-6261.2006.00836.x>.
+- Armstrong, C.S., Konchitchki, Y. and Zhang, B. (2025) ‘Digital traffic, financial performance, and stock valuation’, *The Accounting Review*, 100(6), pp. 29–60. Available at: <https://doi.org/10.2308/tar-2023-0133>.
+- Basu, S. (1977) ‘Investment performance of common stocks in relation to their price-earnings ratios: a test of the efficient market hypothesis’, *The Journal of Finance*, 32(3), pp. 663–682. Available at: <https://doi.org/10.1111/j.1540-6261.1977.tb01979.x>.
+- Bernard, V.L. and Thomas, J.K. (1989) ‘Post-earnings-announcement drift: delayed price response or risk premium?’, *Journal of Accounting Research*, 27, pp. 1–36. Available at: <https://doi.org/10.2307/2491062>.
+- Blitz, D., Huij, J. and Martens, M. (2011) ‘Residual momentum’, *Journal of Empirical Finance*, 18(3), pp. 506–521. Available at: <https://doi.org/10.1016/j.jempfin.2011.01.003>.
+- Campbell, J.Y., Hilscher, J. and Szilagyi, J. (2008) ‘In search of distress risk’, *The Journal of Finance*, 63(6), pp. 2899–2939. Available at: <https://doi.org/10.1111/j.1540-6261.2008.01416.x>.
+- Carhart, M.M. (1997) ‘On persistence in mutual fund performance’, *The Journal of Finance*, 52(1), pp. 57–82. Available at: <https://doi.org/10.1111/j.1540-6261.1997.tb03808.x>.
+- Chan, L.K.C., Jegadeesh, N. and Lakonishok, J. (1996) ‘Momentum strategies’, *The Journal of Finance*, 51(5), pp. 1681–1713. Available at: <https://doi.org/10.1111/j.1540-6261.1996.tb05222.x>.
+- Clarke, R., de Silva, H. and Thorley, S. (2002) ‘Portfolio constraints and the fundamental law of active management’, *Financial Analysts Journal*, 58(5), pp. 48–66. Available at: <https://doi.org/10.2469/faj.v58.n5.2468>.
+- Connor, G. and Korajczyk, R.A. (1988) ‘Risk and return in an equilibrium APT: application of a new test methodology’, *Journal of Financial Economics*, 21(2), pp. 255–289. Available at: <https://doi.org/10.1016/0304-405X(88)90062-1>.
+- Cooper, M.J., Gulen, H. and Schill, M.J. (2008) ‘Asset growth and the cross-section of stock returns’, *The Journal of Finance*, 63(4), pp. 1609–1651. Available at: <https://doi.org/10.1111/j.1540-6261.2008.01370.x>.
+- Elgers, P.T., Lo, M.H. and Pfeiffer, R.J. (2001) ‘Delayed security price adjustments to financial analysts’ forecasts of annual earnings’, *The Accounting Review*, 76(4), pp. 613–632. Available at: <https://doi.org/10.2308/accr.2001.76.4.613>.
+- Fama, E.F. and French, K.R. (1992) ‘The cross-section of expected stock returns’, *The Journal of Finance*, 47(2), pp. 427–465. Available at: <https://doi.org/10.1111/j.1540-6261.1992.tb04398.x>.
+- Grinold, R.C. (1994) ‘Alpha is volatility times IC times score’, *The Journal of Portfolio Management*, 20(4), pp. 9–16. Available at: <https://doi.org/10.3905/jpm.1994.409482>.
+- Harvey, C.R., Liu, Y. and Zhu, H. (2016) ‘… and the cross-section of expected returns’, *The Review of Financial Studies*, 29(1), pp. 5–68. Available at: <https://doi.org/10.1093/rfs/hhv059>.
+- Jegadeesh, N. (1990) ‘Evidence of predictable behavior of security returns’, *The Journal of Finance*, 45(3), pp. 881–898. Available at: <https://doi.org/10.1111/j.1540-6261.1990.tb05110.x>.
+- Jegadeesh, N. and Titman, S. (1993) ‘Returns to buying winners and selling losers: implications for stock market efficiency’, *The Journal of Finance*, 48(1), pp. 65–91. Available at: <https://doi.org/10.1111/j.1540-6261.1993.tb04702.x>.
+- Lakonishok, J., Shleifer, A. and Vishny, R.W. (1994) ‘Contrarian investment, extrapolation, and risk’, *The Journal of Finance*, 49(5), pp. 1541–1578. Available at: <https://doi.org/10.1111/j.1540-6261.1994.tb04772.x>.
+- Lee, C.M.C. and So, E.C. (2017) ‘Uncovering expected returns: information in analyst coverage proxies’, *Journal of Financial Economics*, 124(2), pp. 331–348. Available at: <https://doi.org/10.1016/j.jfineco.2017.01.007>.
+- McLean, R.D. and Pontiff, J. (2016) ‘Does academic research destroy stock return predictability?’, *The Journal of Finance*, 71(1), pp. 5–32. Available at: <https://doi.org/10.1111/jofi.12365>.
+- Newey, W.K. and West, K.D. (1987) ‘A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix’, *Econometrica*, 55(3), pp. 703–708. Available at: <https://doi.org/10.2307/1913610>.
+- Sloan, R.G. (1996) ‘Do stock prices fully reflect information in accruals and cash flows about future earnings?’, *The Accounting Review*, 71(3), pp. 289–315. Available at: <https://doi.org/10.2308/tar-9608042309>.
 
 ## Course data and engine
 
