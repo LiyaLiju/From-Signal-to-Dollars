@@ -100,7 +100,8 @@ _To be added._
 - **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
 
 ### Benji Alwis
-_To be added._
+- **Before the checkpoint:**
+- **Final stage:**
 
 ### Liya Liju
 - **Group lead:** led and coordinated the group throughout the project:
