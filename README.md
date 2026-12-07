@@ -107,8 +107,15 @@ One section per member, written by that member.
 - **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
 
 ### Benji Alwis
-- **Before the checkpoint:**
+- **Before the checkpoint:** Generated potential proposals with Aryan and others before selecting one of Aryan's proposals. Did extra research to help with the alpha model and risk model.
 - **Final stage:**
+- - **Sources:** Worked with Neel on collecting and citing the research sources.
+- - **Slides:** Created the initial and final slides and talking points for the presentation before checks were done by the team.
+  - Made sure the slides cross referenced the right data and made sure that any inaccuracies and hallucinations in citing were caught and flagged before reviewing with the team and fixing.
+  - **Repo**
+  - verified the final code from a clean install, the way the sealed test runs it: all 49 tests pass, and 60 months run in about 76 seconds;
+- **Pull requests:** Helped Arjun with review #4 and did checks to make sure there were no conflicts. Built extra redundant checks to verify and debug before removing on my end. Did value and label checks against the repository and flagged corrections before Neel checked for the final time.
+- - **Tools:** Used AI coding tools, as the course rules allow, and can explain every result here.
 
 ### Liya Liju
 - **Group lead:** led and coordinated the group throughout the project:
@@ -131,7 +138,7 @@ One section per member, written by that member.
 ### Neel Mallik
 - **Data checks:** cross-verified the results reported on the slides against the code's outputs.
   - Specifically: signal research, validation, backtest, attribution, capacity and forecast files. 
-- **Sources:** worked with Benji on collecting and citing the research sources for the appendix.
+- **Sources:** worked with Benji on collecting and citing the research sources.
 - **Slides:** helped make sure the slides were readable and properly formatted prior to any data collection and display.
 - **Final review:** Did the final slide-by-slide pass, checking each value and label against the repository and flagging corrections before submission (looking most closely at visual representations, like graphs).
 - **Tools:** used AI tools, as the course rules allow, as a second check to make sure nothing slipped past me, and can explain every result on the slides.
