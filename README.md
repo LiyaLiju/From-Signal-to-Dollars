@@ -86,7 +86,13 @@ Install with `pip install -r requirements.txt`. The engine needs only numpy and 
 One section per member, written by that member.
 
 ### Arjun Sikka
-_To be added._
+- **Before the checkpoint:**
+  - evaluated the **14 registered proposal signals** across **168 monthly holding periods** (January 2001 through December 2014), using **point-in-time data** and the **prespecified research protocol**;
+  - identified **asset growth**, **cash-flow yield** and **forward earnings yield** as the three signals that passed the **spread t > 3** criterion;
+  - built the **monthly checkpoint alpha** combining those three signals, and added the research results, methodology documentation, and tests for **data timing**, **outcome alignment** and **signal evaluation**.
+- **Final stage:** helped edit and refine the **presentation slides** to make the research process and findings clear.
+- **Pull requests and commits:** authored #8, reviewed #4 and #5
+- **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
 
 ### Aryan Sinha
 - **Before the checkpoint:** wrote the group proposal and built the local data terminal. Built the point-in-time research pipeline and the registered test of the 14 proposal signals, which selected the three that passed t > 3. Built the checkpoint alpha model, the risk model and optimizer, and the audited $1bn backtest for the November 30 checkpoint.
