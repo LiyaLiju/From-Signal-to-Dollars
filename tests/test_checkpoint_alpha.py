@@ -10,14 +10,20 @@ from signal_research.source import load_development
 
 
 class CheckpointAlphaTests(unittest.TestCase):
-    def test_bounded_scores_keep_missing_and_constant_neutral(self):
-        x = pd.Series([np.nan, -1., 0., 1., np.inf, 5000.])
+    def test_standardized_ranks_average_ties_and_preserve_order(self):
+        x = pd.Series([np.nan, 9., 2., 1., np.inf, 3., 2.], index=list("abcdefg"))
         z = _standardize(x)
-        self.assertEqual(z.iloc[0], 0)
-        self.assertEqual(z.iloc[4], 0)
-        self.assertAlmostEqual(z.sum(), 0)
-        self.assertTrue(z.iloc[[1, 2, 3, 5]].is_monotonic_increasing)
-        np.testing.assert_allclose(_standardize(pd.Series([3., 3., np.nan])), 0.)
+        ranks = np.array([1., .5, .2, .8, .5])  # Both 2s split the second and third ranks.
+        np.testing.assert_allclose(z.loc[list("bcdfg")], (ranks - ranks.mean()) / ranks.std())
+        np.testing.assert_array_equal(z.loc[["a", "e"]], 0.)
+        pd.testing.assert_index_equal(z.index, x.index)
+        x["b"] = 1e12
+        pd.testing.assert_series_equal(_standardize(x), z)
+
+    def test_missing_singleton_and_constant_samples_are_neutral(self):
+        for observations in ([np.nan, -np.inf], [3., np.nan], [3., 3., np.nan]):
+            with self.subTest(observations=observations):
+                np.testing.assert_allclose(_standardize(pd.Series(observations)), 0.)
 
     def test_asof_forecast_matches_registered_features_and_physical_cutoff(self):
         # Rebuild the base research features for an early decision. Future rows are
@@ -36,7 +42,17 @@ class CheckpointAlphaTests(unittest.TestCase):
         self.assertAlmostEqual(current.score.std(ddof=0), 1.0)
         self.assertAlmostEqual(current.score.mean(), 0.0)
         self.assertTrue(np.isfinite(current.alpha).all())
-        np.testing.assert_allclose(current.alpha, ASSUMED_IC * current.volatility * current.score)
+        np.testing.assert_allclose(current.alpha, ASSUMED_IC * current.specific_volatility * current.score)
+        # Bets are sized by the optimizer's own specific risk, rescaled to the month's
+        # average total volatility.
+        from checkpoint_risk.risk import fit_risk, return_history
+        sector = early["sectors"].set_index("company_id")["sector"].reindex(current.index).fillna("Unknown")
+        risk = fit_risk(return_history(early["returns"], date).reindex(columns=current.index), sector)
+        specific = np.sqrt(risk.specific)
+        np.testing.assert_allclose(current.specific_volatility,
+                                   specific * current.volatility.mean() / specific.mean())
+        self.assertAlmostEqual(current.specific_volatility.mean(), current.volatility.mean())
+        self.assertTrue((current.specific_volatility < current.volatility * 10).all())
         for signal in SIGNALS:
             self.assertGreater(current[signal].notna().sum(), 100)
         signed = (-_standardize(current.asset_growth_yoy) + _standardize(current.cash_flow_yield)

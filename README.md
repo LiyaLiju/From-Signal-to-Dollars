@@ -10,7 +10,65 @@ This folder contains everything your group needs for the final project, "From Si
 | `example_strategy.py` | a deliberately simple strategy that shows the required interface |
 | `terminal/` | local Bloomberg-style data explorer for all ten datasets |
 
-Install: `pip install numpy pandas` (the engine needs nothing else; your own code may use any library, but the sealed test must be able to install it with pip).
+Install: `pip install -r requirements.txt`. The engine needs only numpy and pandas, but **our `strategy.py` also needs scipy and the Clarabel conic solver**, so the sealed test must install all four. `checkpoint_risk/requirements.txt` pins the exact versions behind every reported number (Python 3.14.5, NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3, Clarabel 0.11.1).
+
+## Group 1 results at a glance
+
+**The strategy:**
+- **Signals:** low asset growth, high cash-flow yield and high forward earnings yield, each converted to percentile ranks and averaged.
+- **Expected returns:** `alpha = 0.03 × stock-specific volatility × score`.
+- **Risk model:** a 5-factor statistical model on 36 months, scaled by its own recent forecast misses.
+- **Portfolio:** the Clarabel optimizer maximizes alpha minus trading costs under:
+  - a **4.5% predicted tracking-error ceiling**;
+  - ±2% per stock and ±5% per sector against the benchmark;
+  - trades of at most 20% of daily volume;
+  - long-only, fully invested, on a $1bn fund.
+
+| $1bn fund, after costs | Development 2001–2014 | Validation 2015–2020 |
+|---|---:|---:|
+| Active return vs benchmark (t-stat) | **+4.36%** (3.45) | **−1.92%** (−1.00) |
+| Dollars a year | +$43.6m | −$19.2m |
+| Active return before costs / trading costs | 4.90% / 0.54% | −1.53% / 0.39% |
+| Predicted / realized tracking error | 4.43% / 4.73% | 4.45% / 4.68% |
+| Information ratio | 0.92 | −0.41 |
+| Turnover / active share | 97% / 75% | 91% / 82% |
+| Worst drawdown vs benchmark | −14.0% | −15.6% |
+| Fund / benchmark return per year | 11.4% / 7.1% | 11.7% / 13.6% |
+| Net portfolio Sharpe | 0.617 | 0.689 |
+
+**In one paragraph:**
+- Three of the 14 registered signals passed t > 3 on 2001–2014.
+- The optimized long-only fund beat the benchmark by 4.4% a year after costs, about 70% of it from stock selection beyond sector, size, value, momentum and beta tilts.
+- On 2015–2020, which we held back, all three signals faded, and the fund trailed the benchmark by 1.9% a year.
+- The risk model stayed accurate (4.45% predicted, 4.68% realized), within the ~5% mandate.
+- Capacity is about $5bn, limited by ownership rather than trading costs.
+- We tried 29 things in total ([trials.csv](signal_research/trials.csv), [strategy_trials.csv](signal_research/strategy_trials.csv)).
+- **Our sealed-test forecast for 2021–2025:** about −0.5% a year after costs (90% range −4.5% to +3.5%) at about 4.5% tracking error (3.7%–5.4%).
+
+Full details: [checkpoint/FINAL.md](checkpoint/FINAL.md).
+
+![Cumulative net active return](checkpoint/final/charts/cumulative_active.png)
+![Road to dollars](checkpoint/final/charts/road_to_dollars.png)
+![Signals: research vs validation](checkpoint/final/charts/signal_validation.png)
+![Predicted vs realized tracking error](checkpoint/final/charts/tracking_error.png)
+![Attribution](checkpoint/final/charts/attribution.png)
+![Capacity](checkpoint/final/charts/capacity.png)
+
+## Group 1: reproducing our numbers
+
+Run all commands from the repository root after `pip install -r requirements.txt`.
+
+| What | Command | Results |
+|---|---|---|
+| Signal research (14 registered signals, 2001–2014) | `python -m signal_research` | [REPORT.md](signal_research/results/REPORT.md), [trials.csv](signal_research/trials.csv) |
+| 2015–2020 validation of the 3 selected signals (IC, spread, t) | `python -m signal_research.validation` | [results/validation/](signal_research/results/validation), table in [FINAL.md](checkpoint/FINAL.md) |
+| Strategy variations tried (15) | logged, not rerun | [strategy_trials.csv](signal_research/strategy_trials.csv) |
+| $1bn development backtest, audited | `python -m checkpoint.backtest` | [checkpoint/README.md](checkpoint/README.md), [results/](checkpoint/results) |
+| Return attribution | `python -m checkpoint.attribution` | [ATTRIBUTION.md](checkpoint/ATTRIBUTION.md) |
+| 2015–2020 validation, road to dollars, capacity, sealed-test forecast | `python -m checkpoint.final_report validate`, then `capacity --aum …`, `seed` and `summarize` (full list in FINAL.md) | [FINAL.md](checkpoint/FINAL.md), [final/](checkpoint/final) |
+| Charts | `pip install matplotlib`, then `python -m checkpoint.charts` | [final/charts/](checkpoint/final/charts) |
+| Same run as the sealed test | `python run_practice.py --strategy strategy.py` | `practice_results.csv` |
+| Tests | `python -m unittest discover -s tests` | |
 
 ## Research data pipeline
 
