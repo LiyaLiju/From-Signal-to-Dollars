@@ -5,6 +5,10 @@ import pandas as pd
 
 FLOWS = ["earnings", "sales", "operating_cash_flow"]
 FIELDS = ["book_equity", "total_assets", *FLOWS]
+# Fields that must stay positive can also be screened for values 100x too SMALL (a figure
+# recorded in thousands instead of millions). Earnings, cash flow and equity can genuinely
+# pass near zero, so a tiny value there is not evidence of a unit error.
+POSITIVE_FIELDS = ["sales", "total_assets"]
 KEY = ["company_id", "fiscal_month"]
 
 
@@ -36,11 +40,13 @@ def disclosure_snapshots(fundamentals, *, latest_only=False):
         value = reports[field]
         bad_sign = invalid_sign[field]
         large = value.abs() > 100 * references[field]
+        small = (value.abs() < references[field] / 100) & (field in POSITIVE_FIELDS)
         reports[field + "_quality"] = np.select(
-            [value.isna(), bad_sign, large], ["missing", "invalid_sign", "large_magnitude"],
+            [value.isna(), bad_sign, large, small],
+            ["missing", "invalid_sign", "large_magnitude", "small_magnitude"],
             default="ok",
         )
-        reports[field + "_usable"] = value.mask(bad_sign | large)
+        reports[field + "_usable"] = value.mask(bad_sign | large | small)
 
     # The most recently published report need not be the most recent fiscal quarter.
     reports["latest_fiscal_month"] = reports.groupby("company_id")["fiscal_month"].cummax()
