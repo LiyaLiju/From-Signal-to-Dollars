@@ -88,7 +88,7 @@ Install with `pip install -r requirements.txt`. The engine needs only numpy and 
   - logged all 29 tries and ran the 2015–2020 validation for the strategy and for each signal;
   - built the return attribution, the road to dollars, the capacity study, the sealed-test forecast, the charts and this README.
 - **Pull requests:** opened and merged #10–#19.
-- **Tools:** used AI coding assistance (Claude Code), as the course rules allow, and can explain every result here.
+- **Tools:** used AI coding tools, as the course rules allow, and can explain every result here.
 
 Statements for the other members are in the group's contribution statement, submitted with the slides.
 
